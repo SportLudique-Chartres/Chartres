@@ -1077,3 +1077,124 @@ Nous ajoutons donc une nouvelle interface sur l'interface parente :
 `DMZ_CYBER -> 192.168.226.0/24`
 
 Ainsi, nous aurons un VLAN dédié pour la sécurité.
+
+### 10.3 - Installation de NGINX en tant que reverse proxy - fichier de config
+
+Nous installons donc les paquets NGINX :
+
+```
+sudo apt update
+sudo apt install nginx -y
+```
+Ensuite, nous configurons l'arborescence des fichiers à l'identique de ci-dessous :
+
+/etc/nginx/
+├── nginx.conf
+├── sites-available/
+│   ├── www.conf
+│   └── support.conf
+└── sites-enabled/
+    ├── www.conf
+    └── support.conf
+
+On crée le fichier de configuration pour le service web :
+
+`sudo nano /etc/nginx/sites-avaibles/www.conf`
+
+Après avoir crée le fichier, nous insérons la configuration du service.
+
+```
+server {
+    listen 192.168.226.1:80;
+    server_name www.chartres.sportludique.fr;
+
+    return 301 https://$host$request_uri;
+}
+
+server {
+    listen 192.168.226.1:443 ssl;
+    server_name www.chartres.sportludique.fr;
+
+    ssl_certificate /etc/ssl/wildcardfullchain.pem;
+    ssl_certificate_key /etc/ssl/private/wildcard.key;
+
+    location / {
+        proxy_pass https://192.168.224.3:443;
+
+        proxy_set_header Host $host;
+        proxy_set_header X-Real-IP $remote_addr;
+        proxy_set_header X-Forwarded-For $remote_addr;
+        proxy_set_header X-Forwarded-Proto $scheme;
+
+        proxy_ssl_server_name on;
+        proxy_ssl_name www.chartres.sportludique.fr;
+        proxy_ssl_verify on;
+        proxy_ssl_verify_depth 3;
+        proxy_ssl_trusted_certificate /etc/ssl/pki-ca.pem;
+    }
+}
+```
+
+Puis, nous réalisons à nouveau l'étape précédente.
+
+Nous mettrons le contenu suivant dans le fichier `support.conf`
+
+```
+server {
+    listen 192.168.226.1:80;
+    server_name support.chartres.sportludique.fr;
+
+    return 301 https://$host$request_uri;
+}
+
+server {
+    listen 192.168.226.1:443 ssl;
+    server_name support.chartres.sportludique.fr;
+
+    ssl_certificate /etc/ssl/wildcardfullchain.pem;
+    ssl_certificate_key /etc/ssl/private/wildcard.key;
+
+    location / {
+        proxy_pass https://192.168.224.5:443;
+
+        proxy_set_header Host $host;
+        proxy_set_header X-Real-IP $remote_addr;
+        proxy_set_header X-Forwarded-For $remote_addr;
+        proxy_set_header X-Forwarded-Proto $scheme;
+
+        proxy_ssl_server_name on;
+        proxy_ssl_name support.chartres.sportludique.fr;
+        proxy_ssl_verify on;
+        proxy_ssl_verify_depth 3;
+        proxy_ssl_trusted_certificate /etc/ssl/pki-ca.pem;
+    }
+}
+```
+
+### 10.4 - Configuration de la wildcard
+
+Un **certificat  wildcard** est un certificat TLS qui utilise un astérisque (*) pour couvrir plusieurs sous-domaines de même niveau avec un seul certificat.
+
+Nous créons une clé privée ainsi qu'une demande de signature pour le certificat de la wildcard :
+
+Nous créons une clé privée :
+
+```
+openssl genpkey -algorithm RSA -aes-256-cbc \
+  -pkeyopt rsa_keygen_bits:4096 \
+  -out autorite/cles/wildcard.key
+```
+
+Nous créons une demande :
+
+```
+mkdir -p autorite/demandes
+
+openssl req -new -sha256 \
+  -key autorite/cles/ca-chartres.key \
+  -out autorite/demandes/wildcard.csr \
+  -subj "/C=FR/O=SportLudique/CN=CA Chartres SportLudique"
+
+openssl req -in autorite/demandes/ca-groupe.csr -noout -verify -text
+```
+
