@@ -1,18 +1,18 @@
-## <font color= 'red'> 1 - Configuration du switch </font>
+## <font color= 'red'> 1 - Switch SW-CHA </font>
 
 Réinitialisation du switch `erase config-startup`, cette commande supprime toute la configuration précédente.
 
-### 1.1 - Renommage du switch
+### 1.1 - Renommage
 ```
  enable
  configure terminal
  hostname ‘nom du switch'
 ```
-### 1.2 - Créer les différents VLANS nécessaires
+### 1.2 - Création VLAN
 
 `vlan [numéro du port]` puis `name [nom_du_VLAN]`
 
-### 1.3 - Attribution des ports aux VLANS
+### 1.3 - Attribution des ports
 
 ```
 interface [numéro du port]
@@ -20,7 +20,7 @@ switchport mode access/trunk
 Switchport access vlan [numéro de vlan]
 ```
 
-### 1.4 - Création d'un utilisateur
+### 1.4 - Utilisateur
 
 `username [admin] privilege 15 secret [password]`
 
@@ -91,11 +91,11 @@ Pour ensuite tester que notre solution fonctionne bien, nous avons remis en plac
 
 Nous supposons que l'erreur vient d'une mauvaise réinitialisation du switch.
 
-### 1.7 - Configuration intégrale du SW-CHA
+### 1.7 - Configuration intégrale 
 
-## <font color= 'red'> 2 - Configuration Routeur </font>
+## <font color= 'red'> 2 - R1-CHA </font>
 
-### 2.1 - Mise en place du NAT
+### 2.1 - NAT
 
 Sur chaque routeur, nous mettons en place l'interface interne (LAN), qui comportera deux interfaces virtuelles :
 
@@ -112,7 +112,7 @@ no shutdown
 
 Route par défaut : `ip route 0.0.0.0 0.0.0.0 221.87.128.2` - elle nous donnera l'accès à Internet.
 
-### 2.2 - Mise en place de l'accès internet sur les vlans
+### 2.2 - Accès Internet
 
 On met la route par défaut pour le switch : `0.0.0.0 0.0.0.0 192.168.222.254`
 
@@ -123,7 +123,7 @@ On met la route sur le routeur pour qu'il connaisse le VLAN 221: `172.28.161.0 2
 Pour nous permettre d'accéder au serveur DNS depuis l'extérieur, nous avons paramétré une redirection de port avec la commande ci-dessous :
 `ip nat inside source static udp 192.168.224.1 53 interface 221.87.128.1 53`
 
-### 2.4 - Mise en place du 2eme Routeur
+### 2.4 - R2-CHA
 
 On met en place R2-CHA, pour assurer la haute disponibilité.
 
@@ -145,7 +145,7 @@ R2:
  standby 1 preempt
 ```
 
-### 2.5 - Mise en place de la redirection de port pour un accès depuis l'extérieur aux services de la DMZ
+### 2.5 - redirection de port pour un accès depuis l'extérieur aux services de la DMZ
 
 Pour commencer, nous configurons la redirection vers le site web de la DMZ
 
@@ -163,7 +163,7 @@ write memory
 ```
 Le port GigabitEthernet0/1 est notre interface WAN, ce qui va permettre de rediriger toutes les requêtes HTTP, HTTPS vers CHA-WEB.
 
-## <font color= 'red'> 3 - Configuration de firewall </font>
+## <font color= 'red'> 3 - Firewall FW-CHA </font>
 
 ### 3.1 - Mise a jour du firewall
 
@@ -341,7 +341,7 @@ www.chartres.sportludique.fr. 3600 IN   A       221.87.128.1
 ;; WHEN: Tue Oct 13 15:54:28 CEST 2026 
 ;; MSG SIZE  rcvd: 73
 ```
-## 6 - Mise en place du DNS interne
+## <font color= 'red'> 6 - DNS interne </font>
 
 Pour ce faire, nous avons créé une machine virtuelle sous Windows Server 2022 (Core).
 
@@ -436,7 +436,7 @@ Enfin, nous avons aussi config
 
 3) Génération d'une clé RSA 4096 bits, chiffrée avec une phrase de passe :
 
-```
+``` 5 - Mise en place du DNS PUBLIC - DMZ 
 openssl genpkey -algorithm RSA -aes-256-cbc \
   -pkeyopt rsa_keygen_bits:4096 \
   -out autorite/cles/ca-chartres.key
