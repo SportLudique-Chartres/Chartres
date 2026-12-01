@@ -626,8 +626,8 @@ Nous mettons la configuration suivante dans le fichier qui précède :
 ```
 
 On active donc le site, nous testons la configuration et nous rechargeons Apache :
-
-```dig support.chartres.sportludique.fr
+```
+dig support.chartres.sportludique.fr
 sudo a2ensite sportludique-ssl.conf
 sudo apache2ctl configtest
 sudo systemctl reload apache2
@@ -745,36 +745,36 @@ On enregistre et **on redémarre Stalwart**
 ## 9 - Mise en place du serveur Ticket (CHA-TICKET) et du serveur DB (CHA-DB)
 
 
-Nous allons mettre en place le serveur ticket (osticket) et le serveur db pour que les Slam puisse nous envoyer leur requete ou leur probleme sur le serveur web qu'on va mettre en place pour eux.
+Nous allons mettre en place le serveur de tickets (osTicket) et le serveur de base de données pour que les SLAM puissent nous envoyer leurs requêtes ou leurs problèmes sur le serveur Web que nous allons mettre en place pour eux.
 
 ### 9.1 - Installation du serveur DB (CHA-DB)
 
-Pour pouvoir faire un serveur de base de donnée nous devons installer mariadb.
+Pour pouvoir faire un serveur de base de données, nous devons installer MariaDB.
 
 ```
 sudo apt update && sudo apt install mariadb-server -y
 sudo mariadb-secure-installation
 ```
 
-Nous devons autoriser MariaDB a écouter sur le réseau
+Nous devons autoriser MariaDB à écouter sur le réseau.
 
 ```
 sudo nano /etc/mysql/mariadb.conf.d/50-server.cnf
 ```
 
-Sur la ligne bind-address on doit remplacer le 127.0.0.1 par son IP privé.
+Sur la ligne bind-address on doit remplacer le 127.0.0.1 par son IP privée.
 
 ```
 bind-address = 192.168.225.1
 ```
 
-Redémarrer MariaDB pour appliquer les changement.
+Nous redémarrons MariaDB pour appliquer les changements.
 
 ```
 sudo systemctl restart mariadb
 ```
 
-Ensuite nous allons creer une base de donnée et un utilisateur
+Ensuite, nous allons créer une base de données et un utilisateur.
 
 ```
 sudo mariaDB
@@ -792,7 +792,7 @@ EXIT;
 
 ### 9.2 - Installation du serveur ticket (CHA-TICKET)
 
-On doit installer Apache, PHP et le client MariaDB
+On doit installer Apache, PHP et le client MariaDB.
 
 ```
 sudo apt update 
@@ -804,27 +804,27 @@ php-xml php-curl php-zip php-apcu \
 php-bcmath php-ldap unzip wget curl -y
 ```
 
-Activer les modules Apache:
+Activer les modules Apache :
 
 ```
 sudo a2enmod rewrite
 sudo systemctl restart apache2
 ```
 
-Ensuite nous allons télécharger et installer osTicket
+Ensuite, nous allons télécharger et installer osTicket.
 
 ```
 cd /tmp
 wget https://github.com/osTicket/osTicket/releases/download/v1.18.4/osTicket-v1.18.4.zip
 ```
 
-Décompresser
+Nous décompressons le dossier :
 
 ```
 unzip osTicket-v1.18.4.zip -d osticket
 ```
 
-Ensuite on doit creer et deplacer les fichiers au bonne endroit :
+Ensuite, on doit créer et déplacer les fichiers au bon endroit :
 
 ```
 sudo mkdir -p /var/www/osticket
@@ -832,7 +832,7 @@ sudo cp -r /tmp/osticket/upload/. /var/www/osticket/
 sudo chown -R www-data:www-data /var/www/osticket
 ```
 
-Maintenant on doit copier osTicket dans Apache
+Maintenant, on doit copier osTicket dans Apache.
 
 ```
 sudo mkdir -p /var/www/osticket
@@ -848,7 +848,7 @@ sudo cp /var/www/osticket/include/ost-sampleconfig.php \
 /var/www/osticket/include/ost-config.php
 ```
 
-Puis mettre les droit pour permettre a l'installateur de configurer osTicket
+Puis, mettre les droits pour permettre à l'installateur de configurer osTicket.
 
 ```
 sudo chmod 0666 /var/www/osticket/include/ost-config.php
@@ -881,7 +881,7 @@ sudo apt install php-mysql php-gd php-imap php-intl \
 php-mbstring php-xml php-curl php-zip php-apcu -y
 ```
 
-On doit configurer Apache créant le fichier de conf de osTicket :
+On doit configurer Apache en créant le fichier de configuration d'osTicket :
 
 ```
 sudo nano /etc/apache2/sites-available/osticket.conf
@@ -905,7 +905,7 @@ Ajouter
 </VirtualHost>
 ```
 
-Ensuite activer la configuration
+Ensuite, on active la configuration
 
 ```
 sudo a2enmod rewrite
@@ -931,5 +931,270 @@ Ouvrir le navigateur pour pouvoir le configurer
 http://IP_DE_TON_SERVEUR/setup/
 ```
 
-## 10 - Mise en place de la solution de ticket `OS TICKET`
+### 9.3 - Configuration de osTicket depuis l'interface web
+
+On a fait la configuration général de osTicket :
+-Renseigner le nom, l'email par défaut et l'URL du support
+-Creer un compte administrateur
+-Renseigner la base de donnée
+
+Après pour raison de sécuriter on doit supprimer le dossier setup qui ne sert plus a rien :
+
+```
+sudo rm -rf /var/www/osticket/setup
+```
+
+Ensuite on doit retirer les droit d'écriture sur le fichier de configuration
+
+```
+sudo chmod 644 /var/www/osticket/include/ost-config.php
+```
+
+### 9.4 - Création du certificat ssl
+
+On a creer une clé priver sur CHA-TICKET puis creer la csr.
+
+Ensuite nous avons transferer la csr sur le serveur web qui contient la pki-groupe.
+
+On a creer le support.ext qui contient :
+
+```
+basicConstraints = critical, CA:FALSE
+keyUsage = critical, digitalSignature, keyEncipherment
+extendedKeyUsage = serverAuth
+subjectKeyIdentifier = hash
+authorityKeyIdentifier = keyid:always,issuer
+subjectAltName = DNS:support.chartres.sportludique.fr,DNS:chartres.sportludique.fr
+```
+
+Puis avec le support.csr et le support.ext on a pu signer avec le certificat intermédiaire :
+
+```
+openssl ca -config autorite/openssl.cnf \
+  -in serveur/demandes/support.csr \
+  -extfile serveur/demandes/support.ext \
+  -out serveur/certificats/support-intermediaire.crt \
+  -notext -days 200
+```
+
+On vérifie la chaine complète :
+
+```
+openssl verify -show_chain \
+  -verify_hostname "www.ville.sportludique.fr" \
+  -CAfile autorite/certificats/sportludique-root.crt.pem \
+  -untrusted autorite/certificats/ca-intermediaire.crt \
+  serveur/certificats/web-intermediaire.crt
+```
+
+On crée la fullchain qui va nous servir a mettre le support en https :
+
+```
+cat serveur/certificats/web-intermediaire.crt \
+    autorite/certificats/ca-intermediaire.crt \
+    > serveur/certificats/supportfullchain.pem
+```
+
+Pour finir on transfère la fullchain sur CHA-TICKET dans /etc/ssl
+
+### 9.5 - Mettre le support (CHA-TICKET) en https
+
+On doit creer le VirtualHost HTTPS
+
+```
+sudo nano /etc/apache2/sites-available/osticket-le-ssl.conf
+```
+
+On met cette configuration
+
+```
+<VirtualHost *:443>
+
+    ServerName support.chartres.sportludique.fr
+
+    DocumentRoot /var/www/osticket
+
+    <Directory /var/www/osticket>
+        Options FollowSymLinks
+        AllowOverride All
+        Require all granted
+    </Directory>
+
+    SSLEngine on
+
+    SSLCertificateFile /etc/ssl/supportfullchain.pem
+    SSLCertificateKeyFile /etc/ssl/private.key
+
+    ErrorLog ${APACHE_LOG_DIR}/osticket_ssl_error.log
+    CustomLog ${APACHE_LOG_DIR}/osticket_ssl_access.log combined
+
+</VirtualHost>
+```
+
+Puis on redirige le HTTP vers le HTTPS
+
+```
+sudo nano /etc/apache2/sites-available/osticket.conf
+```
+
+Et on met
+
+```
+<VirtualHost *:80>
+
+    ServerName support.chartres.sportludique.fr
+
+    Redirect permanent / https://support.chartres.sportludique.fr/
+
+</VirtualHost>
+```
+
+On active le HTTPS et vérifie la syntax
+
+```
+sudo a2enmod ssl
+sudo a2enmod rewrite
+sudo a2ensite osticket-le-ssl.conf
+sudo apache2ctl configtest
+```
+
+Puis on reload apache2
+
+```
+sudo systemctl reload apache2
+```
+
+## 10 - Configuration du serveur NGINX
+
+### 10.1 - Reconfiguration du LACP
+
+Nous créons le VLAN 226 (DMZ_CYBER) sur le switch, et ensuite sur les ports 23 et 24, nous reconfigurons donc le LACP en ajoutant le VLAN 226 cité précedemment.
+
+### 10.2 - Configuration de l'interface virtuelle sur le FW-CHA
+
+Nous ajoutons donc une nouvelle interface sur l'interface parente :
+
+`DMZ_CYBER -> 192.168.226.0/24`
+
+Ainsi, nous aurons un VLAN dédié pour la sécurité.
+
+### 10.3 - Installation de NGINX en tant que reverse proxy - fichier de config
+
+Nous installons donc les paquets NGINX :
+
+```
+sudo apt update
+sudo apt install nginx -y
+```
+Ensuite, nous configurons l'arborescence des fichiers à l'identique de ci-dessous :
+
+/etc/nginx/
+├── nginx.conf
+├── sites-available/
+│   ├── www.conf
+│   └── support.conf
+└── sites-enabled/
+    ├── www.conf
+    └── support.conf
+
+On crée le fichier de configuration pour le service web :
+
+`sudo nano /etc/nginx/sites-avaibles/www.conf`
+
+Après avoir crée le fichier, nous insérons la configuration du service.
+
+```
+server {
+    listen 192.168.226.1:80;
+    server_name www.chartres.sportludique.fr;
+
+    return 301 https://$host$request_uri;
+}
+
+server {
+    listen 192.168.226.1:443 ssl;
+    server_name www.chartres.sportludique.fr;
+
+    ssl_certificate /etc/ssl/wildcardfullchain.pem;
+    ssl_certificate_key /etc/ssl/private/wildcard.key;
+
+    location / {
+        proxy_pass https://192.168.224.3:443;
+
+        proxy_set_header Host $host;
+        proxy_set_header X-Real-IP $remote_addr;
+        proxy_set_header X-Forwarded-For $remote_addr;
+        proxy_set_header X-Forwarded-Proto $scheme;
+
+        proxy_ssl_server_name on;
+        proxy_ssl_name www.chartres.sportludique.fr;
+        proxy_ssl_verify on;
+        proxy_ssl_verify_depth 3;
+        proxy_ssl_trusted_certificate /etc/ssl/pki-ca.pem;
+    }
+}
+```
+
+Puis, nous réalisons à nouveau l'étape précédente.
+
+Nous mettrons le contenu suivant dans le fichier `support.conf`
+
+```
+server {
+    listen 192.168.226.1:80;
+    server_name support.chartres.sportludique.fr;
+
+    return 301 https://$host$request_uri;
+}
+
+server {
+    listen 192.168.226.1:443 ssl;
+    server_name support.chartres.sportludique.fr;
+
+    ssl_certificate /etc/ssl/wildcardfullchain.pem;
+    ssl_certificate_key /etc/ssl/private/wildcard.key;
+
+    location / {
+        proxy_pass https://192.168.224.5:443;
+
+        proxy_set_header Host $host;
+        proxy_set_header X-Real-IP $remote_addr;
+        proxy_set_header X-Forwarded-For $remote_addr;
+        proxy_set_header X-Forwarded-Proto $scheme;
+
+        proxy_ssl_server_name on;
+        proxy_ssl_name support.chartres.sportludique.fr;
+        proxy_ssl_verify on;
+        proxy_ssl_verify_depth 3;
+        proxy_ssl_trusted_certificate /etc/ssl/pki-ca.pem;
+    }
+}
+```
+
+### 10.4 - Configuration de la wildcard
+
+Un **certificat  wildcard** est un certificat TLS qui utilise un astérisque (*) pour couvrir plusieurs sous-domaines de même niveau avec un seul certificat.
+
+Nous créons une clé privée ainsi qu'une demande de signature pour le certificat de la wildcard :
+
+Nous créons une clé privée :
+
+```
+openssl genpkey -algorithm RSA -aes-256-cbc \
+  -pkeyopt rsa_keygen_bits:4096 \
+  -out autorite/cles/wildcard.key
+```
+
+Nous créons une demande :
+
+```
+mkdir -p autorite/demandes
+
+openssl req -new -sha256 \
+  -key autorite/cles/ca-chartres.key \
+  -out autorite/demandes/wildcard.csr \
+  -subj "/C=FR/O=SportLudique/CN=CA Chartres SportLudique"
+
+openssl req -in autorite/demandes/ca-groupe.csr -noout -verify -text
+```
 
