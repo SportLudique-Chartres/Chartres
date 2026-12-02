@@ -1,23 +1,28 @@
 # Annexes
 Toutes les annexes sont réunies sur cette page.
-## Schéma Logique
+
+## Schéma
+
+### Logique
 
 ![Schéma Logique Actuelle](img/schema_logique.png)
 
 
 <br>
 
-## Schéma Mana
+### Mana
 
 ![Schéma Mana](img/schema_mana.png) 
 <br>
 
-## Schéma Physique
+### Physique
 
 ![Schéma Physique](img/schema_physique.png)
 <br>
 
-## Plage IP Site
+## Adressage du site
+
+### Plage IP
 
 |          | Reseau       | Broadcast      |
 |----------|--------------|----------------|
@@ -29,7 +34,8 @@ Toutes les annexes sont réunies sur cette page.
 
 
 <br>
-## Plan d'adressage IP
+
+### VLAN
 
 | Nom | Vlan | IP | Passerelle |
 |:---:|:----:|:--:| :--: |
@@ -40,9 +46,9 @@ Toutes les annexes sont réunies sur cette page.
 | LAN | 223 | 192.168.223.0/24 | 192.168.223.1 |
 | DMZ_EXT | 224 | 192.168.224.0/24 | 192.168.224.254 |
 | DMZ_INT | 225 | 192.168.225.0/24  | 192.168.225.254 |
+| DMZ_CYBER | 226 | 192.168.226.0/24 | 192.168.226.254 |
 
 
-<br>
 ## Plan De Brassage
 
 | SW-Chartres | Ports | VLAN |

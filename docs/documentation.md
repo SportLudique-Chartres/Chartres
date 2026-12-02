@@ -93,7 +93,7 @@ Nous supposons que l'erreur vient d'une mauvaise réinitialisation du switch.
 
 ### 1.7 - Configuration intégrale 
 
-## <font color= 'red'> 2 - R1-CHA </font>
+## <font color= 'red'> 2 - Routeur - R1-CHA </font>
 
 ### 2.1 - NAT
 
@@ -192,7 +192,7 @@ Passerelle : Pass-Serveur (192.168.223.1)
 ```
 ### 3.4 - Filtre et NAT
 
-Nous avons, pour le moment, sélectionné le profil « block all » pour finaliser la configuration du réseau ; nous mettrons en place le filtrage dans un second temps.
+Nous avons, pour le moment, sélectionné le profil « pass all » pour finaliser la configuration du réseau ; nous mettrons en place le filtrage dans un second temps.
 
 ## <font color= 'red'> 4 - Mise en place des serveurs </font>
 
@@ -233,7 +233,7 @@ Carte réseau 2 -> VLAN MANA -> 10.28.2.1
 De suite, nous pourrons être dans le réseau de MANA, qui est isolé.
 
 
-## <font color= 'red'> 5 - Mise en place du DNS PUBLIC - DMZ </font>
+## <font color= 'red'> 5 - DNS PUBLIC - DMZ </font>
 
 ### 5.1 - Création de la VM
 
@@ -355,7 +355,7 @@ Nous avons mis en place les enregistrements DNS vers la DMZ pour les serveurs DN
 Enfin, nous avons aussi configuré le redirecteur pour accéder à Internet depuis les différents VLAN en utilisant le serveur DNS interne.
 
 
-## 7 - Mise en place du service web dans la DMZ 
+## <font color= 'red'> 7 - Mise en place du service web dans la DMZ </font>
 
 Nous avons mis en place une VM Linux qui servira le rôle de serveur web.
 
@@ -634,7 +634,7 @@ sudo systemctl reload apache2
 ```
 
 
-## 8 - Mise en place du serveur Mail (CHA-MAIL)
+## <font color='red'> 8 - Serveur Mail - CHA-MAIL </font>
 
 Pour mettre en place notre serveur web, noous utiliserons Stalwart.
 
@@ -742,8 +742,7 @@ Le niveau Socle autorise volontairement l'authentification IMAP en clair. Nous a
 On enregistre et **on redémarre Stalwart**
 
 
-## 9 - Mise en place du serveur Ticket (CHA-TICKET) et du serveur DB (CHA-DB)
-
+## <font color='red'> 9 - Serveur Ticket (CHA-TICKET) et serveur DB (CHA-DB) </font>
 
 Nous allons mettre en place le serveur de tickets (osTicket) et le serveur de base de données pour que les SLAM puissent nous envoyer leurs requêtes ou leurs problèmes sur le serveur Web que nous allons mettre en place pour eux.
 
@@ -899,7 +898,9 @@ Ajouter
         AllowOverride All
         Require all granted
     </Directory>
+Le reverse proxy a pu être mis en place, l'accès est de nouveau fonctionnel.
 
+Bonne journée. 
     ErrorLog ${APACHE_LOG_DIR}/osticket_error.log
     CustomLog ${APACHE_LOG_DIR}/osticket_access.log combined
 </VirtualHost>
@@ -1064,7 +1065,7 @@ Puis on reload apache2
 sudo systemctl reload apache2
 ```
 
-## 10 - Configuration du serveur NGINX
+## <font color='red'> 10 - Configuration du serveur NGINX </font>
 
 ### 10.1 - Reconfiguration du LACP
 
@@ -1198,3 +1199,4 @@ openssl req -new -sha256 \
 openssl req -in autorite/demandes/ca-groupe.csr -noout -verify -text
 ```
 
+Documentation en cours, veuillez nous excuser pour la gêne occasionnée.
