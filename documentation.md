@@ -1199,3 +1199,4 @@ openssl req -new -sha256 \
 openssl req -in autorite/demandes/ca-groupe.csr -noout -verify -text
 ```
 
+Documentation en cours, veuillez nous excuser pour la gêne occasionnée.
