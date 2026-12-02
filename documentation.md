@@ -341,6 +341,7 @@ www.chartres.sportludique.fr. 3600 IN   A       221.87.128.1
 ;; WHEN: Tue Oct 13 15:54:28 CEST 2026 
 ;; MSG SIZE  rcvd: 73
 ```
+
 ## <font color= 'red'> 6 - DNS interne </font>
 
 Pour ce faire, nous avons créé une machine virtuelle sous Windows Server 2022 (Core).
@@ -353,7 +354,6 @@ Ensuite, nous avons créé la zone principale avec le nom `chartres.sportludique
 
 Nous avons mis en place les enregistrements DNS vers la DMZ pour les serveurs DNS, mail et web.
 Enfin, nous avons aussi configuré le redirecteur pour accéder à Internet depuis les différents VLAN en utilisant le serveur DNS interne.
-
 
 ## <font color= 'red'> 7 - Mise en place du service web dans la DMZ </font>
 
@@ -632,7 +632,6 @@ sudo a2ensite sportludique-ssl.conf
 sudo apache2ctl configtest
 sudo systemctl reload apache2
 ```
-
 
 ## <font color='red'> 8 - Serveur Mail - CHA-MAIL </font>
 
@@ -1065,7 +1064,7 @@ Puis on reload apache2
 sudo systemctl reload apache2
 ```
 
-## <font color='red'> 10 - Configuration du serveur NGINX </font>
+## <font color='red'> 10 - Serveur Reverse Proxy NGINX </font>
 
 ### 10.1 - Reconfiguration du LACP
 

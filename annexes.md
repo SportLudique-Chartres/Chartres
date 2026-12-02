@@ -33,7 +33,6 @@ Toutes les annexes sont réunies sur cette page.
 | Blois    | 172.28.32.0  | 172.28.63.255  |
 
 
-<br>
 
 ### VLAN
 
@@ -49,7 +48,7 @@ Toutes les annexes sont réunies sur cette page.
 | DMZ_CYBER | 226 | 192.168.226.0/24 | 192.168.226.254 |
 
 
-## Plan De Brassage
+### Plan De Brassage
 
 | SW-Chartres | Ports | VLAN |
 |:-:|:-:|:-:|
