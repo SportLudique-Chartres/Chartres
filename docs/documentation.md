@@ -190,9 +190,6 @@ Interface : lan
 Plan adressage : 172.28.160.0/19
 Passerelle : Pass-Serveur (192.168.223.1)
 ```
-### 3.4 - Filtre et NAT
-
-Nous avons, pour le moment, sélectionné le profil « pass all » pour finaliser la configuration du réseau ; nous mettrons en place le filtrage dans un second temps.
 
 ## <font color= 'red'> 4 - Mise en place des serveurs </font>
 
@@ -436,7 +433,9 @@ Enfin, nous avons aussi config
 
 3) Génération d'une clé RSA 4096 bits, chiffrée avec une phrase de passe :
 
-``` 5 - Mise en place du DNS PUBLIC - DMZ 
+5 - Mise en place du DNS PUBLIC - DMZ 
+
+``` 
 openssl genpkey -algorithm RSA -aes-256-cbc \
   -pkeyopt rsa_keygen_bits:4096 \
   -out autorite/cles/ca-chartres.key
@@ -633,7 +632,7 @@ sudo apache2ctl configtest
 sudo systemctl reload apache2
 ```
 
-## <font color='red'> 8 - Serveur Mail - CHA-MAIL </font>
+## <font color= 'red'> 8 - Serveur Mail - CHA-MAIL </font>
 
 Pour mettre en place notre serveur web, noous utiliserons Stalwart.
 

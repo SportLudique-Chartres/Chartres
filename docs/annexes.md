@@ -20,6 +20,10 @@ Toutes les annexes sont réunies sur cette page.
 ![Schéma Physique](img/schema_physique.png)
 <br>
 
+### Filtrage du Firewall
+
+![Schéma Filtre et NAT Firewall](img/Filtre_et_NAT.png)
+
 ## Adressage du site
 
 ### Plage IP
