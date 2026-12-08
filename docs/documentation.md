@@ -1198,3 +1198,32 @@ openssl req -in autorite/demandes/ca-groupe.csr -noout -verify -text
 ```
 
 Documentation en cours, veuillez nous excuser pour la gêne occasionnée.
+
+## <font color='red'> 11 - VPN </font>
+
+Pour la mise en place, nous avons fais le choix d'utiliser un firewall Stormshield (SN210) qui utilise l'outils OpenVPN qui est un logiciel libre.
+
+### Annuaire
+
+Pour l'annuaire, nous avons fais le d'utiliser un annuaire interne au firewall.
+
+Pour se faire, nous allons sur le firewall **Configuration -> Utilisateurs -> Configuration des annuaires -> Ajouter un annuaire.**
+
+**Etape 1 : Choix de l'annuaire**
+
+Nous avons choisi la création d'un annuaire LDAP interne.
+
+**Etape 2 : Accès à l'annuaire**
+
+Pour cette étape, nous avons dû renseigner les informations générales concernant la bas LDAP. 
+
+| Paramètre | Description |
+|---|---|
+| **Organisation** | cha.chartres.sportludique |
+| **Domaine** | .fr |
+| **Mot de passe** | P@ssw0rd |
+| **Confirmation du mot de passe** | P@ssW0rd |
+| **Robustesse du mot de passe** | Cette jauge indique le niveau de sécurité de votre mot de passe : « Très Faible », « Faible », « Moyen », « Bon » ou « Excellent ».<br>Il est fortement conseillé d'utiliser les majuscules et les caractères spéciaux. |
+| **Hachage des mots de passe** | Méthode de chiffrement des mots de passe des utilisateurs.<br>Il est recommandé de sélectionner SSHA256. |
+
+Mon annuaire **cha.chartres.sportludique.fr** 
