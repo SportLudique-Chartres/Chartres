@@ -1203,7 +1203,7 @@ Documentation en cours, veuillez nous excuser pour la gêne occasionnée.
 
 Pour la mise en place, nous avons fais le choix d'utiliser un firewall Stormshield (SN210) qui utilise l'outils OpenVPN qui est un logiciel libre.
 
-### Annuaire
+### 11.1 - Annuaire
 
 Pour l'annuaire, nous avons fais le d'utiliser un annuaire interne au firewall.
 
@@ -1227,3 +1227,17 @@ Pour cette étape, nous avons dû renseigner les informations générales concer
 | **Hachage des mots de passe** | Méthode de chiffrement des mots de passe des utilisateurs.<br>Il est recommandé de sélectionner SSHA256. |
 
 Mon annuaire **cha.chartres.sportludique.fr** 
+
+### 11.2 - Redirection de port pour la mise en place du VPN
+
+Nous devons mettre 3 règles de NAT :
+
+Règle pour l'affichage du portail captif : `ip nat inside source tcp 192.168.222.1 1443 interface GigabitEthernet0/1 1443`
+
+Règles pour les flux VPN :
+
+`ip nat inside source tcp 192.168.222.1 1194 interface GigabitEthernet0/1 1194`
+
+`ip nat inside source udp 192.168.222.1 1194 interface GigabitEthernet0/1 1194`
+
+Documentation en cours de préparation, veuillez nous excuser pour la gêne occassionné.
