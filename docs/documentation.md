@@ -746,7 +746,7 @@ Nous allons mettre en place le serveur de tickets (osTicket) et le serveur de ba
 
 ### 9.1 - Installation du serveur DB (CHA-DB)
 
-Pour pouvoir faire un serveur de base de données, nous devons installer MariaDB.
+Pour pouvoir créer un serveur de base de données, nous devons installer MariaDB.
 
 ```
 sudo apt update && sudo apt install mariadb-server -y
@@ -759,7 +759,7 @@ Nous devons autoriser MariaDB à écouter sur le réseau.
 sudo nano /etc/mysql/mariadb.conf.d/50-server.cnf
 ```
 
-Sur la ligne bind-address on doit remplacer le 127.0.0.1 par son IP privée.
+Sur la ligne « bind-address », on doit remplacer le 127.0.0.1 par son IP privée.
 
 ```
 bind-address = 192.168.225.1
@@ -884,7 +884,7 @@ On doit configurer Apache en créant le fichier de configuration d'osTicket :
 sudo nano /etc/apache2/sites-available/osticket.conf
 ```
 
-Ajouter
+Ajouter :
 
 ```
 <VirtualHost *:80>
@@ -904,7 +904,7 @@ Bonne journée.
 </VirtualHost>
 ```
 
-Ensuite, on active la configuration
+Ensuite, on active la configuration :
 
 ```
 sudo a2enmod rewrite
@@ -924,7 +924,7 @@ Puis reload apache2 :
 sudo systemctl reload apache2
 ```
 
-Ouvrir le navigateur pour pouvoir le configurer
+Ouvrir le navigateur pour pouvoir le configurer :
 
 ```
 http://IP_DE_TON_SERVEUR/setup/
@@ -932,10 +932,10 @@ http://IP_DE_TON_SERVEUR/setup/
 
 ### 9.3 - Configuration de osTicket depuis l'interface web
 
-On a fait la configuration général de osTicket :
--Renseigner le nom, l'email par défaut et l'URL du support
--Creer un compte administrateur
--Renseigner la base de donnée
+On a fait la configuration générale d'osTicket :
+- Renseigner le nom, l'e-mail par défaut et l'URL du support.
+- Créer un compte administrateur.
+- Renseigner la base de données.
 
 Après pour raison de sécuriter on doit supprimer le dossier setup qui ne sert plus a rien :
 
@@ -943,7 +943,7 @@ Après pour raison de sécuriter on doit supprimer le dossier setup qui ne sert 
 sudo rm -rf /var/www/osticket/setup
 ```
 
-Ensuite on doit retirer les droit d'écriture sur le fichier de configuration
+Ensuite, on doit retirer les droits d'écriture sur le fichier de configuration :
 
 ```
 sudo chmod 644 /var/www/osticket/include/ost-config.php
@@ -951,11 +951,11 @@ sudo chmod 644 /var/www/osticket/include/ost-config.php
 
 ### 9.4 - Création du certificat ssl
 
-On a creer une clé priver sur CHA-TICKET puis creer la csr.
+On a créé une clé privée sur CHA-TICKET, puis créé la csr.
 
 Ensuite nous avons transferer la csr sur le serveur web qui contient la pki-groupe.
 
-On a creer le support.ext qui contient :
+On a créé le support.ext qui contient :
 
 ```
 basicConstraints = critical, CA:FALSE
@@ -966,7 +966,7 @@ authorityKeyIdentifier = keyid:always,issuer
 subjectAltName = DNS:support.chartres.sportludique.fr,DNS:chartres.sportludique.fr
 ```
 
-Puis avec le support.csr et le support.ext on a pu signer avec le certificat intermédiaire :
+Puis, avec le support.csr et le support.ext, on a pu signer avec le certificat intermédiaire :
 
 ```
 openssl ca -config autorite/openssl.cnf \
@@ -986,7 +986,7 @@ openssl verify -show_chain \
   serveur/certificats/web-intermediaire.crt
 ```
 
-On crée la fullchain qui va nous servir a mettre le support en https :
+On crée la fullchain qui va nous servir à mettre le support en https :
 
 ```
 cat serveur/certificats/web-intermediaire.crt \
@@ -994,17 +994,17 @@ cat serveur/certificats/web-intermediaire.crt \
     > serveur/certificats/supportfullchain.pem
 ```
 
-Pour finir on transfère la fullchain sur CHA-TICKET dans /etc/ssl
+Pour finir, on transfère la fullchain sur CHA-TICKET dans /etc/ssl :
 
 ### 9.5 - Mettre le support (CHA-TICKET) en https
 
-On doit creer le VirtualHost HTTPS
+On doit créer le VirtualHost HTTPS :
 
 ```
 sudo nano /etc/apache2/sites-available/osticket-le-ssl.conf
 ```
 
-On met cette configuration
+On met cette configuration :
 
 ```
 <VirtualHost *:443>
@@ -1030,13 +1030,13 @@ On met cette configuration
 </VirtualHost>
 ```
 
-Puis on redirige le HTTP vers le HTTPS
+Puis on redirige le HTTP vers le HTTPS :
 
 ```
 sudo nano /etc/apache2/sites-available/osticket.conf
 ```
 
-Et on met
+Et on met :
 
 ```
 <VirtualHost *:80>
@@ -1048,7 +1048,7 @@ Et on met
 </VirtualHost>
 ```
 
-On active le HTTPS et vérifie la syntax
+On active le HTTPS et on vérifie la syntaxe :
 
 ```
 sudo a2enmod ssl
