@@ -1,18 +1,18 @@
-## <font color= 'red'> 1 - Configuration du switch </font>
+## <font color= 'red'> 1 - Switch SW-CHA </font>
 
 Réinitialisation du switch `erase config-startup`, cette commande supprime toute la configuration précédente.
 
-### 1.1 - Renommage du switch
+### 1.1 - Renommage
 ```
  enable
  configure terminal
  hostname ‘nom du switch'
 ```
-### 1.2 - Créer les différents VLANS nécessaires
+### 1.2 - Création VLAN
 
 `vlan [numéro du port]` puis `name [nom_du_VLAN]`
 
-### 1.3 - Attribution des ports aux VLANS
+### 1.3 - Attribution des ports
 
 ```
 interface [numéro du port]
@@ -20,7 +20,7 @@ switchport mode access/trunk
 Switchport access vlan [numéro de vlan]
 ```
 
-### 1.4 - Création d'un utilisateur
+### 1.4 - Utilisateur
 
 `username [admin] privilege 15 secret [password]`
 
@@ -91,11 +91,11 @@ Pour ensuite tester que notre solution fonctionne bien, nous avons remis en plac
 
 Nous supposons que l'erreur vient d'une mauvaise réinitialisation du switch.
 
-### 1.7 - Configuration intégrale du SW-CHA
+### 1.7 - Configuration intégrale 
 
-## <font color= 'red'> 2 - Configuration Routeur </font>
+## <font color= 'red'> 2 - Routeur - R1-CHA </font>
 
-### 2.1 - Mise en place du NAT
+### 2.1 - NAT
 
 Sur chaque routeur, nous mettons en place l'interface interne (LAN), qui comportera deux interfaces virtuelles :
 
@@ -112,7 +112,7 @@ no shutdown
 
 Route par défaut : `ip route 0.0.0.0 0.0.0.0 221.87.128.2` - elle nous donnera l'accès à Internet.
 
-### 2.2 - Mise en place de l'accès internet sur les vlans
+### 2.2 - Accès Internet
 
 On met la route par défaut pour le switch : `0.0.0.0 0.0.0.0 192.168.222.254`
 
@@ -123,7 +123,7 @@ On met la route sur le routeur pour qu'il connaisse le VLAN 221: `172.28.161.0 2
 Pour nous permettre d'accéder au serveur DNS depuis l'extérieur, nous avons paramétré une redirection de port avec la commande ci-dessous :
 `ip nat inside source static udp 192.168.224.1 53 interface 221.87.128.1 53`
 
-### 2.4 - Mise en place du 2eme Routeur
+### 2.4 - R2-CHA
 
 On met en place R2-CHA, pour assurer la haute disponibilité.
 
@@ -145,7 +145,7 @@ R2:
  standby 1 preempt
 ```
 
-### 2.5 - Mise en place de la redirection de port pour un accès depuis l'extérieur aux services de la DMZ
+### 2.5 - redirection de port pour un accès depuis l'extérieur aux services de la DMZ
 
 Pour commencer, nous configurons la redirection vers le site web de la DMZ
 
@@ -163,7 +163,7 @@ write memory
 ```
 Le port GigabitEthernet0/1 est notre interface WAN, ce qui va permettre de rediriger toutes les requêtes HTTP, HTTPS vers CHA-WEB.
 
-## <font color= 'red'> 3 - Configuration de firewall </font>
+## <font color= 'red'> 3 - Firewall FW-CHA </font>
 
 ### 3.1 - Mise a jour du firewall
 
@@ -190,9 +190,6 @@ Interface : lan
 Plan adressage : 172.28.160.0/19
 Passerelle : Pass-Serveur (192.168.223.1)
 ```
-### 3.4 - Filtre et NAT
-
-Nous avons, pour le moment, sélectionné le profil « block all » pour finaliser la configuration du réseau ; nous mettrons en place le filtrage dans un second temps.
 
 ## <font color= 'red'> 4 - Mise en place des serveurs </font>
 
@@ -233,7 +230,7 @@ Carte réseau 2 -> VLAN MANA -> 10.28.2.1
 De suite, nous pourrons être dans le réseau de MANA, qui est isolé.
 
 
-## <font color= 'red'> 5 - Mise en place du DNS PUBLIC - DMZ </font>
+## <font color= 'red'> 5 - DNS PUBLIC - DMZ </font>
 
 ### 5.1 - Création de la VM
 
@@ -341,7 +338,8 @@ www.chartres.sportludique.fr. 3600 IN   A       221.87.128.1
 ;; WHEN: Tue Oct 13 15:54:28 CEST 2026 
 ;; MSG SIZE  rcvd: 73
 ```
-## 6 - Mise en place du DNS interne
+
+## <font color= 'red'> 6 - DNS interne </font>
 
 Pour ce faire, nous avons créé une machine virtuelle sous Windows Server 2022 (Core).
 
@@ -354,8 +352,7 @@ Ensuite, nous avons créé la zone principale avec le nom `chartres.sportludique
 Nous avons mis en place les enregistrements DNS vers la DMZ pour les serveurs DNS, mail et web.
 Enfin, nous avons aussi configuré le redirecteur pour accéder à Internet depuis les différents VLAN en utilisant le serveur DNS interne.
 
-
-## 7 - Mise en place du service web dans la DMZ 
+## <font color= 'red'> 7 - Mise en place du service web dans la DMZ </font>
 
 Nous avons mis en place une VM Linux qui servira le rôle de serveur web.
 
@@ -436,7 +433,9 @@ Enfin, nous avons aussi config
 
 3) Génération d'une clé RSA 4096 bits, chiffrée avec une phrase de passe :
 
-```
+5 - Mise en place du DNS PUBLIC - DMZ 
+
+``` 
 openssl genpkey -algorithm RSA -aes-256-cbc \
   -pkeyopt rsa_keygen_bits:4096 \
   -out autorite/cles/ca-chartres.key
@@ -633,8 +632,7 @@ sudo apache2ctl configtest
 sudo systemctl reload apache2
 ```
 
-
-## 8 - Mise en place du serveur Mail (CHA-MAIL)
+## <font color= 'red'> 8 - Serveur Mail - CHA-MAIL </font>
 
 Pour mettre en place notre serveur web, noous utiliserons Stalwart.
 
@@ -742,14 +740,13 @@ Le niveau Socle autorise volontairement l'authentification IMAP en clair. Nous a
 On enregistre et **on redémarre Stalwart**
 
 
-## 9 - Mise en place du serveur Ticket (CHA-TICKET) et du serveur DB (CHA-DB)
-
+## <font color='red'> 9 - Serveur Ticket (CHA-TICKET) et serveur DB (CHA-DB) </font>
 
 Nous allons mettre en place le serveur de tickets (osTicket) et le serveur de base de données pour que les SLAM puissent nous envoyer leurs requêtes ou leurs problèmes sur le serveur Web que nous allons mettre en place pour eux.
 
 ### 9.1 - Installation du serveur DB (CHA-DB)
 
-Pour pouvoir faire un serveur de base de données, nous devons installer MariaDB.
+Pour pouvoir créer un serveur de base de données, nous devons installer MariaDB.
 
 ```
 sudo apt update && sudo apt install mariadb-server -y
@@ -762,7 +759,7 @@ Nous devons autoriser MariaDB à écouter sur le réseau.
 sudo nano /etc/mysql/mariadb.conf.d/50-server.cnf
 ```
 
-Sur la ligne bind-address on doit remplacer le 127.0.0.1 par son IP privée.
+Sur la ligne « bind-address », on doit remplacer le 127.0.0.1 par son IP privée.
 
 ```
 bind-address = 192.168.225.1
@@ -887,7 +884,7 @@ On doit configurer Apache en créant le fichier de configuration d'osTicket :
 sudo nano /etc/apache2/sites-available/osticket.conf
 ```
 
-Ajouter
+Ajouter :
 
 ```
 <VirtualHost *:80>
@@ -899,13 +896,15 @@ Ajouter
         AllowOverride All
         Require all granted
     </Directory>
+Le reverse proxy a pu être mis en place, l'accès est de nouveau fonctionnel.
 
+Bonne journée. 
     ErrorLog ${APACHE_LOG_DIR}/osticket_error.log
     CustomLog ${APACHE_LOG_DIR}/osticket_access.log combined
 </VirtualHost>
 ```
 
-Ensuite, on active la configuration
+Ensuite, on active la configuration :
 
 ```
 sudo a2enmod rewrite
@@ -925,7 +924,7 @@ Puis reload apache2 :
 sudo systemctl reload apache2
 ```
 
-Ouvrir le navigateur pour pouvoir le configurer
+Ouvrir le navigateur pour pouvoir le configurer :
 
 ```
 http://IP_DE_TON_SERVEUR/setup/
@@ -933,10 +932,10 @@ http://IP_DE_TON_SERVEUR/setup/
 
 ### 9.3 - Configuration de osTicket depuis l'interface web
 
-On a fait la configuration général de osTicket :
--Renseigner le nom, l'email par défaut et l'URL du support
--Creer un compte administrateur
--Renseigner la base de donnée
+On a fait la configuration générale d'osTicket :
+- Renseigner le nom, l'e-mail par défaut et l'URL du support.
+- Créer un compte administrateur.
+- Renseigner la base de données.
 
 Après pour raison de sécuriter on doit supprimer le dossier setup qui ne sert plus a rien :
 
@@ -944,7 +943,7 @@ Après pour raison de sécuriter on doit supprimer le dossier setup qui ne sert 
 sudo rm -rf /var/www/osticket/setup
 ```
 
-Ensuite on doit retirer les droit d'écriture sur le fichier de configuration
+Ensuite, on doit retirer les droits d'écriture sur le fichier de configuration :
 
 ```
 sudo chmod 644 /var/www/osticket/include/ost-config.php
@@ -952,11 +951,11 @@ sudo chmod 644 /var/www/osticket/include/ost-config.php
 
 ### 9.4 - Création du certificat ssl
 
-On a creer une clé priver sur CHA-TICKET puis creer la csr.
+On a créé une clé privée sur CHA-TICKET, puis créé la csr.
 
 Ensuite nous avons transferer la csr sur le serveur web qui contient la pki-groupe.
 
-On a creer le support.ext qui contient :
+On a créé le support.ext qui contient :
 
 ```
 basicConstraints = critical, CA:FALSE
@@ -967,7 +966,7 @@ authorityKeyIdentifier = keyid:always,issuer
 subjectAltName = DNS:support.chartres.sportludique.fr,DNS:chartres.sportludique.fr
 ```
 
-Puis avec le support.csr et le support.ext on a pu signer avec le certificat intermédiaire :
+Puis, avec le support.csr et le support.ext, on a pu signer avec le certificat intermédiaire :
 
 ```
 openssl ca -config autorite/openssl.cnf \
@@ -987,7 +986,7 @@ openssl verify -show_chain \
   serveur/certificats/web-intermediaire.crt
 ```
 
-On crée la fullchain qui va nous servir a mettre le support en https :
+On crée la fullchain qui va nous servir à mettre le support en https :
 
 ```
 cat serveur/certificats/web-intermediaire.crt \
@@ -995,17 +994,17 @@ cat serveur/certificats/web-intermediaire.crt \
     > serveur/certificats/supportfullchain.pem
 ```
 
-Pour finir on transfère la fullchain sur CHA-TICKET dans /etc/ssl
+Pour finir, on transfère la fullchain sur CHA-TICKET dans /etc/ssl :
 
 ### 9.5 - Mettre le support (CHA-TICKET) en https
 
-On doit creer le VirtualHost HTTPS
+On doit créer le VirtualHost HTTPS :
 
 ```
 sudo nano /etc/apache2/sites-available/osticket-le-ssl.conf
 ```
 
-On met cette configuration
+On met cette configuration :
 
 ```
 <VirtualHost *:443>
@@ -1031,13 +1030,13 @@ On met cette configuration
 </VirtualHost>
 ```
 
-Puis on redirige le HTTP vers le HTTPS
+Puis on redirige le HTTP vers le HTTPS :
 
 ```
 sudo nano /etc/apache2/sites-available/osticket.conf
 ```
 
-Et on met
+Et on met :
 
 ```
 <VirtualHost *:80>
@@ -1049,7 +1048,7 @@ Et on met
 </VirtualHost>
 ```
 
-On active le HTTPS et vérifie la syntax
+On active le HTTPS et on vérifie la syntaxe :
 
 ```
 sudo a2enmod ssl
@@ -1064,7 +1063,7 @@ Puis on reload apache2
 sudo systemctl reload apache2
 ```
 
-## 10 - Configuration du serveur NGINX
+## <font color='red'> 10 - Serveur Reverse Proxy NGINX </font>
 
 ### 10.1 - Reconfiguration du LACP
 
@@ -1077,3 +1076,154 @@ Nous ajoutons donc une nouvelle interface sur l'interface parente :
 `DMZ_CYBER -> 192.168.226.0/24`
 
 Ainsi, nous aurons un VLAN dédié pour la sécurité.
+
+### 10.3 - Installation de NGINX en tant que reverse proxy - fichier de config
+
+Nous installons donc les paquets NGINX :
+
+```
+sudo apt update
+sudo apt install nginx -y
+```
+Ensuite, nous configurons l'arborescence des fichiers à l'identique de ci-dessous :
+
+/etc/nginx/
+├── nginx.conf
+├── sites-available/
+│   ├── www.conf
+│   └── support.conf
+└── sites-enabled/
+    ├── www.conf
+    └── support.conf
+
+On crée le fichier de configuration pour le service web :
+
+`sudo nano /etc/nginx/sites-avaibles/www.conf`
+
+Après avoir crée le fichier, nous insérons la configuration du service.
+
+```
+server {
+    listen 192.168.226.1:80;
+    server_name www.chartres.sportludique.fr;
+
+    return 301 https://$host$request_uri;
+}
+
+server {
+    listen 192.168.226.1:443 ssl;
+    server_name www.chartres.sportludique.fr;
+
+    ssl_certificate /etc/ssl/wildcardfullchain.pem;
+    ssl_certificate_key /etc/ssl/private/wildcard.key;
+
+    location / {
+        proxy_pass https://192.168.224.3:443;
+
+        proxy_set_header Host $host;
+        proxy_set_header X-Real-IP $remote_addr;
+        proxy_set_header X-Forwarded-For $remote_addr;
+        proxy_set_header X-Forwarded-Proto $scheme;
+
+        proxy_ssl_server_name on;
+        proxy_ssl_name www.chartres.sportludique.fr;
+        proxy_ssl_verify on;
+        proxy_ssl_verify_depth 3;
+        proxy_ssl_trusted_certificate /etc/ssl/pki-ca.pem;
+    }
+}
+```
+
+Puis, nous réalisons à nouveau l'étape précédente.
+
+Nous mettrons le contenu suivant dans le fichier `support.conf`
+
+```
+server {
+    listen 192.168.226.1:80;
+    server_name support.chartres.sportludique.fr;
+
+    return 301 https://$host$request_uri;
+}
+
+server {
+    listen 192.168.226.1:443 ssl;
+    server_name support.chartres.sportludique.fr;
+
+    ssl_certificate /etc/ssl/wildcardfullchain.pem;
+    ssl_certificate_key /etc/ssl/private/wildcard.key;
+
+    location / {
+        proxy_pass https://192.168.224.5:443;
+
+        proxy_set_header Host $host;
+        proxy_set_header X-Real-IP $remote_addr;
+        proxy_set_header X-Forwarded-For $remote_addr;
+        proxy_set_header X-Forwarded-Proto $scheme;
+
+        proxy_ssl_server_name on;
+        proxy_ssl_name support.chartres.sportludique.fr;
+        proxy_ssl_verify on;
+        proxy_ssl_verify_depth 3;
+        proxy_ssl_trusted_certificate /etc/ssl/pki-ca.pem;
+    }
+}
+```
+
+### 10.4 - Configuration de la wildcard
+
+Un **certificat  wildcard** est un certificat TLS qui utilise un astérisque (*) pour couvrir plusieurs sous-domaines de même niveau avec un seul certificat.
+
+Nous créons une clé privée ainsi qu'une demande de signature pour le certificat de la wildcard :
+
+Nous créons une clé privée :
+
+```
+openssl genpkey -algorithm RSA -aes-256-cbc \
+  -pkeyopt rsa_keygen_bits:4096 \
+  -out autorite/cles/wildcard.key
+```
+
+Nous créons une demande :
+
+```
+mkdir -p autorite/demandes
+
+openssl req -new -sha256 \
+  -key autorite/cles/ca-chartres.key \
+  -out autorite/demandes/wildcard.csr \
+  -subj "/C=FR/O=SportLudique/CN=CA Chartres SportLudique"
+
+openssl req -in autorite/demandes/ca-groupe.csr -noout -verify -text
+```
+
+Documentation en cours, veuillez nous excuser pour la gêne occasionnée.
+
+## <font color='red'> 11 - VPN </font>
+
+Pour la mise en place, nous avons fais le choix d'utiliser un firewall Stormshield (SN210) qui utilise l'outils OpenVPN qui est un logiciel libre.
+
+### Annuaire
+
+Pour l'annuaire, nous avons fais le d'utiliser un annuaire interne au firewall.
+
+Pour se faire, nous allons sur le firewall **Configuration -> Utilisateurs -> Configuration des annuaires -> Ajouter un annuaire.**
+
+**Etape 1 : Choix de l'annuaire**
+
+Nous avons choisi la création d'un annuaire LDAP interne.
+
+**Etape 2 : Accès à l'annuaire**
+
+Pour cette étape, nous avons dû renseigner les informations générales concernant la bas LDAP. 
+
+| Paramètre | Description |
+|---|---|
+| **Organisation** | cha.chartres.sportludique |
+| **Domaine** | .fr |
+| **Mot de passe** | P@ssw0rd |
+| **Confirmation du mot de passe** | P@ssW0rd |
+| **Robustesse du mot de passe** | Cette jauge indique le niveau de sécurité de votre mot de passe : « Très Faible », « Faible », « Moyen », « Bon » ou « Excellent ».<br>Il est fortement conseillé d'utiliser les majuscules et les caractères spéciaux. |
+| **Hachage des mots de passe** | Méthode de chiffrement des mots de passe des utilisateurs.<br>Il est recommandé de sélectionner SSHA256. |
+
+Mon annuaire **cha.chartres.sportludique.fr** 

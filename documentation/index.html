@@ -396,23 +396,23 @@
     </div>
   </div>
   <div class="typography w-full flex-1 *:data-[slot=alert]:first:mt-0">
-    <h2 id="1-configuration-du-switch"><font color= 'red'> 1 - Configuration du switch </font></h2>
+    <h2 id="1-switch-sw-cha"><font color= 'red'> 1 - Switch SW-CHA </font></h2>
 <p>Réinitialisation du switch <code>erase config-startup</code>, cette commande supprime toute la configuration précédente.</p>
-<h3 id="11-renommage-du-switch">1.1 - Renommage du switch</h3>
+<h3 id="11-renommage">1.1 - Renommage</h3>
 <div class="codehilite"><pre><span></span><code> enable
  configure terminal
  hostname ‘nom du switch'
 </code></pre></div>
 
-<h3 id="12-creer-les-differents-vlans-necessaires">1.2 - Créer les différents VLANS nécessaires</h3>
+<h3 id="12-creation-vlan">1.2 - Création VLAN</h3>
 <p><code>vlan [numéro du port]</code> puis <code>name [nom_du_VLAN]</code></p>
-<h3 id="13-attribution-des-ports-aux-vlans">1.3 - Attribution des ports aux VLANS</h3>
+<h3 id="13-attribution-des-ports">1.3 - Attribution des ports</h3>
 <div class="codehilite"><pre><span></span><code>interface [numéro du port]
 switchport mode access/trunk
 Switchport access vlan [numéro de vlan]
 </code></pre></div>
 
-<h3 id="14-creation-dun-utilisateur">1.4 - Création d'un utilisateur</h3>
+<h3 id="14-utilisateur">1.4 - Utilisateur</h3>
 <p><code>username [admin] privilege 15 secret [password]</code></p>
 <h3 id="15-mise-en-place-du-ssh">1.5 - Mise en place du SSH</h3>
 <p>Et nous activons les interfaces avec la commande</p>
@@ -463,9 +463,9 @@ write memory
 
 <p>Pour ensuite tester que notre solution fonctionne bien, nous avons remis en place le protocole Spanning Tree et nous avons testé l'accès au serveur CHA-GUI1 via son interface de Mana et le test fut un succès.</p>
 <p>Nous supposons que l'erreur vient d'une mauvaise réinitialisation du switch.</p>
-<h3 id="17-configuration-integrale-du-sw-cha">1.7 - Configuration intégrale du SW-CHA</h3>
-<h2 id="2-configuration-routeur"><font color= 'red'> 2 - Configuration Routeur </font></h2>
-<h3 id="21-mise-en-place-du-nat">2.1 - Mise en place du NAT</h3>
+<h3 id="17-configuration-integrale">1.7 - Configuration intégrale</h3>
+<h2 id="2-routeur-r1-cha"><font color= 'red'> 2 - Routeur - R1-CHA </font></h2>
+<h3 id="21-nat">2.1 - NAT</h3>
 <p>Sur chaque routeur, nous mettons en place l'interface interne (LAN), qui comportera deux interfaces virtuelles :</p>
 <ul>
 <li>
@@ -482,13 +482,13 @@ write memory
 </code></pre></div>
 
 <p>Route par défaut : <code>ip route 0.0.0.0 0.0.0.0 221.87.128.2</code> - elle nous donnera l'accès à Internet.</p>
-<h3 id="22-mise-en-place-de-lacces-internet-sur-les-vlans">2.2 - Mise en place de l'accès internet sur les vlans</h3>
+<h3 id="22-acces-internet">2.2 - Accès Internet</h3>
 <p>On met la route par défaut pour le switch : <code>0.0.0.0 0.0.0.0 192.168.222.254</code></p>
 <p>On met la route sur le routeur pour qu'il connaisse le VLAN 221: <code>172.28.161.0 255.255.255.0 192.168.222.1</code></p>
 <h3 id="23-redirection-de-port-vers-la-dmz">2.3 - Redirection de port vers la DMZ</h3>
 <p>Pour nous permettre d'accéder au serveur DNS depuis l'extérieur, nous avons paramétré une redirection de port avec la commande ci-dessous :
 <code>ip nat inside source static udp 192.168.224.1 53 interface 221.87.128.1 53</code></p>
-<h3 id="24-mise-en-place-du-2eme-routeur">2.4 - Mise en place du 2eme Routeur</h3>
+<h3 id="24-r2-cha">2.4 - R2-CHA</h3>
 <p>On met en place R2-CHA, pour assurer la haute disponibilité.</p>
 <p>Nous pouvons réutilisé la précédente configuration, en changeant les IP.</p>
 <p>On config HSRP sur les 2 routeurs</p>
@@ -504,7 +504,7 @@ write memory
  standby 1 preempt
 </code></pre></div>
 
-<h3 id="25-mise-en-place-de-la-redirection-de-port-pour-un-acces-depuis-lexterieur-aux-services-de-la-dmz">2.5 - Mise en place de la redirection de port pour un accès depuis l'extérieur aux services de la DMZ</h3>
+<h3 id="25-redirection-de-port-pour-un-acces-depuis-lexterieur-aux-services-de-la-dmz">2.5 - redirection de port pour un accès depuis l'extérieur aux services de la DMZ</h3>
 <p>Pour commencer, nous configurons la redirection vers le site web de la DMZ</p>
 <p>CHA-WEB - 192.168.224.3</p>
 <p>Nous entrons les commandes suivantes :</p>
@@ -517,7 +517,7 @@ write memory
 </code></pre></div>
 
 <p>Le port GigabitEthernet0/1 est notre interface WAN, ce qui va permettre de rediriger toutes les requêtes HTTP, HTTPS vers CHA-WEB.</p>
-<h2 id="3-configuration-de-firewall"><font color= 'red'> 3 - Configuration de firewall </font></h2>
+<h2 id="3-firewall-fw-cha"><font color= 'red'> 3 - Firewall FW-CHA </font></h2>
 <h3 id="31-mise-a-jour-du-firewall">3.1 - Mise a jour du firewall</h3>
 <p>Pour mettre le firewall à jour, il faut respecter ses étapes dans l'ordre :</p>
 <ul>
@@ -537,8 +537,6 @@ Plan adressage : 172.28.160.0/19
 Passerelle : Pass-Serveur (192.168.223.1)
 </code></pre></div>
 
-<h3 id="34-filtre-et-nat">3.4 - Filtre et NAT</h3>
-<p>Nous avons, pour le moment, sélectionné le profil « block all » pour finaliser la configuration du réseau ; nous mettrons en place le filtrage dans un second temps.</p>
 <h2 id="4-mise-en-place-des-serveurs"><font color= 'red'> 4 - Mise en place des serveurs </font></h2>
 <h3 id="41-installation-du-cha-dc1-cha-gui1">4.1 - Installation du CHA-DC1 &amp; CHA-GUI1</h3>
 <p>CHA-DC1 sera l'Active Directory : 172.28.160.1/24.</p>
@@ -560,7 +558,7 @@ Install-ADDSForest -DomainName "cha.chartres.sportludique.fr" -DomainNetbiosName
 <p>Carte réseau 1 -&gt; VLAN SERVEURS -&gt; 172.28.160.2/24
 Carte réseau 2 -&gt; VLAN MANA -&gt; 10.28.2.1</p>
 <p>De suite, nous pourrons être dans le réseau de MANA, qui est isolé.</p>
-<h2 id="5-mise-en-place-du-dns-public-dmz"><font color= 'red'> 5 - Mise en place du DNS PUBLIC - DMZ </font></h2>
+<h2 id="5-dns-public-dmz"><font color= 'red'> 5 - DNS PUBLIC - DMZ </font></h2>
 <h3 id="51-creation-de-la-vm">5.1 - Création de la VM</h3>
 <p>Nous allons déployer un DNS externe, CHA-DNS2, qui permettra aux utilisateurs d'accéder aux services publics (DMZ). Nous allons le mettre en place sous une VM Debian.</p>
 <p>Nous utilisons le logiciel BIND9, un logiciel de serveur DNS qui est open source et qui est le plus utilisé au monde.</p>
@@ -653,14 +651,14 @@ mail IN A 221.87.128.1
 <span class="p">;;</span><span class="w"> </span><span class="n">MSG</span><span class="w"> </span><span class="n">SIZE</span><span class="w">  </span><span class="n">rcvd</span><span class="o">:</span><span class="w"> </span><span class="mi">73</span>
 </code></pre></div>
 
-<h2 id="6-mise-en-place-du-dns-interne">6 - Mise en place du DNS interne</h2>
+<h2 id="6-dns-interne"><font color= 'red'> 6 - DNS interne </font></h2>
 <p>Pour ce faire, nous avons créé une machine virtuelle sous Windows Server 2022 (Core).</p>
 <p>Après la configuration et l'installation, nous l'avons jointe au domaine, puis nous avons pu  l'ajouter au serveur CHA-GUI1 pour nous permettre de l'administrer.</p>
 <p>Nous avons installé le service DNS sur le serveur CHA-DNS1 ainsi que les outils d'administration à distance sur notre serveur CHA-GUI1.</p>
 <p>Ensuite, nous avons créé la zone principale avec le nom <code>chartres.sportludique.fr</code></p>
 <p>Nous avons mis en place les enregistrements DNS vers la DMZ pour les serveurs DNS, mail et web.
 Enfin, nous avons aussi configuré le redirecteur pour accéder à Internet depuis les différents VLAN en utilisant le serveur DNS interne.</p>
-<h2 id="7-mise-en-place-du-service-web-dans-la-dmz">7 - Mise en place du service web dans la DMZ</h2>
+<h2 id="7-mise-en-place-du-service-web-dans-la-dmz"><font color= 'red'> 7 - Mise en place du service web dans la DMZ </font></h2>
 <p>Nous avons mis en place une VM Linux qui servira le rôle de serveur web.</p>
 <p>Nous avons pu configurer les différents fichiers de configuration.</p>
 <h3 id="71-nous-creons-le-contenu-du-site">7.1 - Nous créons le contenu du site</h3>
@@ -719,6 +717,7 @@ sudo apt install openssl tree
 
 <p>Enfin, nous avons aussi config</p>
 <p>3) Génération d'une clé RSA 4096 bits, chiffrée avec une phrase de passe :</p>
+<p>5 - Mise en place du DNS PUBLIC - DMZ </p>
 <div class="codehilite"><pre><span></span><code>openssl genpkey -algorithm RSA -aes-256-cbc \
   -pkeyopt rsa_keygen_bits:4096 \
   -out autorite/cles/ca-chartres.key
@@ -877,7 +876,7 @@ sudo chmod 600 /etc/ssl/sportludique/private/web.key
 <span class="n">sudo</span><span class="w"> </span><span class="n">systemctl</span><span class="w"> </span><span class="n">reload</span><span class="w"> </span><span class="n">apache2</span>
 </code></pre></div>
 
-<h2 id="8-mise-en-place-du-serveur-mail-cha-mail">8 - Mise en place du serveur Mail (CHA-MAIL)</h2>
+<h2 id="8-serveur-mail-cha-mail"><font color= 'red'> 8 - Serveur Mail - CHA-MAIL </font></h2>
 <p>Pour mettre en place notre serveur web, noous utiliserons Stalwart.</p>
 <p>Pour ce faire nous allons l'installer avec le script officiel via la documentation.</p>
 <div class="codehilite"><pre><span></span><code><span class="nv">sudo</span><span class="w"> </span><span class="nv">systemctl</span><span class="w"> </span><span class="nv">status</span><span class="w"> </span><span class="nv">stalwart</span>
@@ -1025,10 +1024,10 @@ sudo chmod 600 /etc/ssl/sportludique/private/web.key
 </tbody>
 </table></div>
 <p>On enregistre et <strong>on redémarre Stalwart</strong></p>
-<h2 id="9-mise-en-place-du-serveur-ticket-cha-ticket-et-du-serveur-db-cha-db">9 - Mise en place du serveur Ticket (CHA-TICKET) et du serveur DB (CHA-DB)</h2>
+<h2 id="9-serveur-ticket-cha-ticket-et-serveur-db-cha-db"><font color='red'> 9 - Serveur Ticket (CHA-TICKET) et serveur DB (CHA-DB) </font></h2>
 <p>Nous allons mettre en place le serveur de tickets (osTicket) et le serveur de base de données pour que les SLAM puissent nous envoyer leurs requêtes ou leurs problèmes sur le serveur Web que nous allons mettre en place pour eux.</p>
 <h3 id="91-installation-du-serveur-db-cha-db">9.1 - Installation du serveur DB (CHA-DB)</h3>
-<p>Pour pouvoir faire un serveur de base de données, nous devons installer MariaDB.</p>
+<p>Pour pouvoir créer un serveur de base de données, nous devons installer MariaDB.</p>
 <div class="codehilite"><pre><span></span><code>sudo apt update &amp;&amp; sudo apt install mariadb-server -y
 sudo mariadb-secure-installation
 </code></pre></div>
@@ -1037,7 +1036,7 @@ sudo mariadb-secure-installation
 <div class="codehilite"><pre><span></span><code>sudo nano /etc/mysql/mariadb.conf.d/50-server.cnf
 </code></pre></div>
 
-<p>Sur la ligne bind-address on doit remplacer le 127.0.0.1 par son IP privée.</p>
+<p>Sur la ligne « bind-address », on doit remplacer le 127.0.0.1 par son IP privée.</p>
 <div class="codehilite"><pre><span></span><code><span class="nx">bind</span><span class="o">-</span><span class="nx">address</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="m m-Double">192.168.225.1</span>
 </code></pre></div>
 
@@ -1129,7 +1128,7 @@ php-mbstring php-xml php-curl php-zip php-apcu -y
 <div class="codehilite"><pre><span></span><code>sudo nano /etc/apache2/sites-available/osticket.conf
 </code></pre></div>
 
-<p>Ajouter</p>
+<p>Ajouter :</p>
 <div class="codehilite"><pre><span></span><code><span class="nt">&lt;VirtualHost</span> <span class="err">*:80</span><span class="nt">&gt;</span>
 <span class="w">    </span>ServerName<span class="w"> </span>cha-ticket
 <span class="w">    </span>DocumentRoot<span class="w"> </span>/var/www/osticket
@@ -1139,13 +1138,15 @@ php-mbstring php-xml php-curl php-zip php-apcu -y
 <span class="w">        </span>AllowOverride<span class="w"> </span>All
 <span class="w">        </span>Require<span class="w"> </span>all<span class="w"> </span>granted
 <span class="w">    </span><span class="nt">&lt;/Directory&gt;</span>
+Le<span class="w"> </span>reverse<span class="w"> </span>proxy<span class="w"> </span>a<span class="w"> </span>pu<span class="w"> </span>être<span class="w"> </span>mis<span class="w"> </span>en<span class="w"> </span>place,<span class="w"> </span>l'accès<span class="w"> </span>est<span class="w"> </span>de<span class="w"> </span>nouveau<span class="w"> </span>fonctionnel.
 
+Bonne<span class="w"> </span>journée.<span class="w"> </span>
 <span class="w">    </span>ErrorLog<span class="w"> </span><span class="cp">${</span><span class="n">APACHE_LOG_DIR</span><span class="cp">}</span>/osticket_error.log
 <span class="w">    </span>CustomLog<span class="w"> </span><span class="cp">${</span><span class="n">APACHE_LOG_DIR</span><span class="cp">}</span>/osticket_access.log<span class="w"> </span>combined
 <span class="nt">&lt;/VirtualHost&gt;</span>
 </code></pre></div>
 
-<p>Ensuite, on active la configuration</p>
+<p>Ensuite, on active la configuration :</p>
 <div class="codehilite"><pre><span></span><code><span class="n">sudo</span><span class="w"> </span><span class="n">a2enmod</span><span class="w"> </span><span class="n">rewrite</span>
 <span class="n">sudo</span><span class="w"> </span><span class="n">a2ensite</span><span class="w"> </span><span class="n">osticket</span><span class="o">.</span><span class="n">conf</span>
 <span class="n">sudo</span><span class="w"> </span><span class="n">a2dissite</span><span class="w"> </span><span class="mi">000</span><span class="o">-</span><span class="n">default</span><span class="o">.</span><span class="n">conf</span>
@@ -1161,27 +1162,27 @@ php-mbstring php-xml php-curl php-zip php-apcu -y
 <div class="codehilite"><pre><span></span><code><span class="n">sudo</span><span class="w"> </span><span class="n">systemctl</span><span class="w"> </span><span class="n">reload</span><span class="w"> </span><span class="n">apache2</span>
 </code></pre></div>
 
-<p>Ouvrir le navigateur pour pouvoir le configurer</p>
+<p>Ouvrir le navigateur pour pouvoir le configurer :</p>
 <div class="codehilite"><pre><span></span><code>http://IP_DE_TON_SERVEUR/setup/
 </code></pre></div>
 
 <h3 id="93-configuration-de-osticket-depuis-linterface-web">9.3 - Configuration de osTicket depuis l'interface web</h3>
-<p>On a fait la configuration général de osTicket :
--Renseigner le nom, l'email par défaut et l'URL du support
--Creer un compte administrateur
--Renseigner la base de donnée</p>
+<p>On a fait la configuration générale d'osTicket :
+- Renseigner le nom, l'e-mail par défaut et l'URL du support.
+- Créer un compte administrateur.
+- Renseigner la base de données.</p>
 <p>Après pour raison de sécuriter on doit supprimer le dossier setup qui ne sert plus a rien :</p>
 <div class="codehilite"><pre><span></span><code><span class="n">sudo</span><span class="w"> </span><span class="n">rm</span><span class="w"> </span><span class="o">-</span><span class="n">rf</span><span class="w"> </span><span class="o">/</span><span class="k">var</span><span class="o">/</span><span class="n">www</span><span class="o">/</span><span class="n">osticket</span><span class="o">/</span><span class="n">setup</span>
 </code></pre></div>
 
-<p>Ensuite on doit retirer les droit d'écriture sur le fichier de configuration</p>
+<p>Ensuite, on doit retirer les droits d'écriture sur le fichier de configuration :</p>
 <div class="codehilite"><pre><span></span><code><span class="n">sudo</span><span class="w"> </span><span class="n">chmod</span><span class="w"> </span><span class="mi">644</span><span class="w"> </span><span class="o">/</span><span class="k">var</span><span class="o">/</span><span class="n">www</span><span class="o">/</span><span class="n">osticket</span><span class="o">/</span><span class="n">include</span><span class="o">/</span><span class="n">ost</span><span class="o">-</span><span class="n">config</span><span class="o">.</span><span class="n">php</span>
 </code></pre></div>
 
 <h3 id="94-creation-du-certificat-ssl">9.4 - Création du certificat ssl</h3>
-<p>On a creer une clé priver sur CHA-TICKET puis creer la csr.</p>
+<p>On a créé une clé privée sur CHA-TICKET, puis créé la csr.</p>
 <p>Ensuite nous avons transferer la csr sur le serveur web qui contient la pki-groupe.</p>
-<p>On a creer le support.ext qui contient :</p>
+<p>On a créé le support.ext qui contient :</p>
 <div class="codehilite"><pre><span></span><code>basicConstraints = critical, CA:FALSE
 keyUsage = critical, digitalSignature, keyEncipherment
 extendedKeyUsage = serverAuth
@@ -1190,7 +1191,7 @@ authorityKeyIdentifier = keyid:always,issuer
 subjectAltName = DNS:support.chartres.sportludique.fr,DNS:chartres.sportludique.fr
 </code></pre></div>
 
-<p>Puis avec le support.csr et le support.ext on a pu signer avec le certificat intermédiaire :</p>
+<p>Puis, avec le support.csr et le support.ext, on a pu signer avec le certificat intermédiaire :</p>
 <div class="codehilite"><pre><span></span><code>openssl ca -config autorite/openssl.cnf \
   -in serveur/demandes/support.csr \
   -extfile serveur/demandes/support.ext \
@@ -1206,19 +1207,19 @@ subjectAltName = DNS:support.chartres.sportludique.fr,DNS:chartres.sportludique.
   serveur/certificats/web-intermediaire.crt
 </code></pre></div>
 
-<p>On crée la fullchain qui va nous servir a mettre le support en https :</p>
+<p>On crée la fullchain qui va nous servir à mettre le support en https :</p>
 <div class="codehilite"><pre><span></span><code>cat serveur/certificats/web-intermediaire.crt \
     autorite/certificats/ca-intermediaire.crt \
     &gt; serveur/certificats/supportfullchain.pem
 </code></pre></div>
 
-<p>Pour finir on transfère la fullchain sur CHA-TICKET dans /etc/ssl</p>
+<p>Pour finir, on transfère la fullchain sur CHA-TICKET dans /etc/ssl :</p>
 <h3 id="95-mettre-le-support-cha-ticket-en-https">9.5 - Mettre le support (CHA-TICKET) en https</h3>
-<p>On doit creer le VirtualHost HTTPS</p>
+<p>On doit créer le VirtualHost HTTPS :</p>
 <div class="codehilite"><pre><span></span><code>sudo nano /etc/apache2/sites-available/osticket-le-ssl.conf
 </code></pre></div>
 
-<p>On met cette configuration</p>
+<p>On met cette configuration :</p>
 <div class="codehilite"><pre><span></span><code><span class="nt">&lt;VirtualHost</span> <span class="err">*:443</span><span class="nt">&gt;</span>
 
 <span class="w">    </span>ServerName<span class="w"> </span>support.chartres.sportludique.fr
@@ -1242,11 +1243,11 @@ subjectAltName = DNS:support.chartres.sportludique.fr,DNS:chartres.sportludique.
 <span class="nt">&lt;/VirtualHost&gt;</span>
 </code></pre></div>
 
-<p>Puis on redirige le HTTP vers le HTTPS</p>
+<p>Puis on redirige le HTTP vers le HTTPS :</p>
 <div class="codehilite"><pre><span></span><code>sudo nano /etc/apache2/sites-available/osticket.conf
 </code></pre></div>
 
-<p>Et on met</p>
+<p>Et on met :</p>
 <div class="codehilite"><pre><span></span><code><span class="nt">&lt;VirtualHost</span><span class="w"> </span><span class="err">*:80</span><span class="nt">&gt;</span>
 
 <span class="w">    </span>ServerName<span class="w"> </span>support.chartres.sportludique.fr
@@ -1256,7 +1257,7 @@ subjectAltName = DNS:support.chartres.sportludique.fr,DNS:chartres.sportludique.
 <span class="nt">&lt;/VirtualHost&gt;</span>
 </code></pre></div>
 
-<p>On active le HTTPS et vérifie la syntax</p>
+<p>On active le HTTPS et on vérifie la syntaxe :</p>
 <div class="codehilite"><pre><span></span><code>sudo a2enmod ssl
 sudo a2enmod rewrite
 sudo a2ensite osticket-le-ssl.conf
@@ -1267,13 +1268,160 @@ sudo apache2ctl configtest
 <div class="codehilite"><pre><span></span><code><span class="n">sudo</span><span class="w"> </span><span class="n">systemctl</span><span class="w"> </span><span class="n">reload</span><span class="w"> </span><span class="n">apache2</span>
 </code></pre></div>
 
-<h2 id="10-configuration-du-serveur-nginx">10 - Configuration du serveur NGINX</h2>
+<h2 id="10-serveur-reverse-proxy-nginx"><font color='red'> 10 - Serveur Reverse Proxy NGINX </font></h2>
 <h3 id="101-reconfiguration-du-lacp">10.1 - Reconfiguration du LACP</h3>
 <p>Nous créons le VLAN 226 (DMZ_CYBER) sur le switch, et ensuite sur les ports 23 et 24, nous reconfigurons donc le LACP en ajoutant le VLAN 226 cité précedemment.</p>
 <h3 id="102-configuration-de-linterface-virtuelle-sur-le-fw-cha">10.2 - Configuration de l'interface virtuelle sur le FW-CHA</h3>
 <p>Nous ajoutons donc une nouvelle interface sur l'interface parente :</p>
 <p><code>DMZ_CYBER -&gt; 192.168.226.0/24</code></p>
 <p>Ainsi, nous aurons un VLAN dédié pour la sécurité.</p>
+<h3 id="103-installation-de-nginx-en-tant-que-reverse-proxy-fichier-de-config">10.3 - Installation de NGINX en tant que reverse proxy - fichier de config</h3>
+<p>Nous installons donc les paquets NGINX :</p>
+<div class="codehilite"><pre><span></span><code>sudo apt update
+sudo apt install nginx -y
+</code></pre></div>
+
+<p>Ensuite, nous configurons l'arborescence des fichiers à l'identique de ci-dessous :</p>
+<p>/etc/nginx/
+├── nginx.conf
+├── sites-available/
+│   ├── www.conf
+│   └── support.conf
+└── sites-enabled/
+    ├── www.conf
+    └── support.conf</p>
+<p>On crée le fichier de configuration pour le service web :</p>
+<p><code>sudo nano /etc/nginx/sites-avaibles/www.conf</code></p>
+<p>Après avoir crée le fichier, nous insérons la configuration du service.</p>
+<div class="codehilite"><pre><span></span><code><span class="nx">server</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="nx">listen</span><span class="w"> </span><span class="m m-Double">192.168.226.1</span><span class="p">:</span><span class="mi">80</span><span class="p">;</span>
+<span class="w">    </span><span class="nx">server_name</span><span class="w"> </span><span class="nx">www</span><span class="p">.</span><span class="nx">chartres</span><span class="p">.</span><span class="nx">sportludique</span><span class="p">.</span><span class="nx">fr</span><span class="p">;</span>
+
+<span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="mi">301</span><span class="w"> </span><span class="nx">https</span><span class="p">:</span><span class="c1">//$host$request_uri;</span>
+<span class="p">}</span>
+
+<span class="nx">server</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="nx">listen</span><span class="w"> </span><span class="m m-Double">192.168.226.1</span><span class="p">:</span><span class="mi">443</span><span class="w"> </span><span class="nx">ssl</span><span class="p">;</span>
+<span class="w">    </span><span class="nx">server_name</span><span class="w"> </span><span class="nx">www</span><span class="p">.</span><span class="nx">chartres</span><span class="p">.</span><span class="nx">sportludique</span><span class="p">.</span><span class="nx">fr</span><span class="p">;</span>
+
+<span class="w">    </span><span class="nx">ssl_certificate</span><span class="w"> </span><span class="o">/</span><span class="nx">etc</span><span class="o">/</span><span class="nx">ssl</span><span class="o">/</span><span class="nx">wildcardfullchain</span><span class="p">.</span><span class="nx">pem</span><span class="p">;</span>
+<span class="w">    </span><span class="nx">ssl_certificate_key</span><span class="w"> </span><span class="o">/</span><span class="nx">etc</span><span class="o">/</span><span class="nx">ssl</span><span class="o">/</span><span class="k">private</span><span class="o">/</span><span class="nx">wildcard</span><span class="p">.</span><span class="nx">key</span><span class="p">;</span>
+
+<span class="w">    </span><span class="nx">location</span><span class="w"> </span><span class="o">/</span><span class="w"> </span><span class="p">{</span>
+<span class="w">        </span><span class="nx">proxy_pass</span><span class="w"> </span><span class="nx">https</span><span class="p">:</span><span class="c1">//192.168.224.3:443;</span>
+
+<span class="w">        </span><span class="nx">proxy_set_header</span><span class="w"> </span><span class="nx">Host</span><span class="w"> </span><span class="err">$</span><span class="nx">host</span><span class="p">;</span>
+<span class="w">        </span><span class="nx">proxy_set_header</span><span class="w"> </span><span class="nx">X</span><span class="o">-</span><span class="nx">Real</span><span class="o">-</span><span class="nx">IP</span><span class="w"> </span><span class="err">$</span><span class="nx">remote_addr</span><span class="p">;</span>
+<span class="w">        </span><span class="nx">proxy_set_header</span><span class="w"> </span><span class="nx">X</span><span class="o">-</span><span class="nx">Forwarded</span><span class="o">-</span><span class="nx">For</span><span class="w"> </span><span class="err">$</span><span class="nx">remote_addr</span><span class="p">;</span>
+<span class="w">        </span><span class="nx">proxy_set_header</span><span class="w"> </span><span class="nx">X</span><span class="o">-</span><span class="nx">Forwarded</span><span class="o">-</span><span class="nx">Proto</span><span class="w"> </span><span class="err">$</span><span class="nx">scheme</span><span class="p">;</span>
+
+<span class="w">        </span><span class="nx">proxy_ssl_server_name</span><span class="w"> </span><span class="nx">on</span><span class="p">;</span>
+<span class="w">        </span><span class="nx">proxy_ssl_name</span><span class="w"> </span><span class="nx">www</span><span class="p">.</span><span class="nx">chartres</span><span class="p">.</span><span class="nx">sportludique</span><span class="p">.</span><span class="nx">fr</span><span class="p">;</span>
+<span class="w">        </span><span class="nx">proxy_ssl_verify</span><span class="w"> </span><span class="nx">on</span><span class="p">;</span>
+<span class="w">        </span><span class="nx">proxy_ssl_verify_depth</span><span class="w"> </span><span class="mi">3</span><span class="p">;</span>
+<span class="w">        </span><span class="nx">proxy_ssl_trusted_certificate</span><span class="w"> </span><span class="o">/</span><span class="nx">etc</span><span class="o">/</span><span class="nx">ssl</span><span class="o">/</span><span class="nx">pki</span><span class="o">-</span><span class="nx">ca</span><span class="p">.</span><span class="nx">pem</span><span class="p">;</span>
+<span class="w">    </span><span class="p">}</span>
+<span class="p">}</span>
+</code></pre></div>
+
+<p>Puis, nous réalisons à nouveau l'étape précédente.</p>
+<p>Nous mettrons le contenu suivant dans le fichier <code>support.conf</code></p>
+<div class="codehilite"><pre><span></span><code><span class="nx">server</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="nx">listen</span><span class="w"> </span><span class="m m-Double">192.168.226.1</span><span class="p">:</span><span class="mi">80</span><span class="p">;</span>
+<span class="w">    </span><span class="nx">server_name</span><span class="w"> </span><span class="nx">support</span><span class="p">.</span><span class="nx">chartres</span><span class="p">.</span><span class="nx">sportludique</span><span class="p">.</span><span class="nx">fr</span><span class="p">;</span>
+
+<span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="mi">301</span><span class="w"> </span><span class="nx">https</span><span class="p">:</span><span class="c1">//$host$request_uri;</span>
+<span class="p">}</span>
+
+<span class="nx">server</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="nx">listen</span><span class="w"> </span><span class="m m-Double">192.168.226.1</span><span class="p">:</span><span class="mi">443</span><span class="w"> </span><span class="nx">ssl</span><span class="p">;</span>
+<span class="w">    </span><span class="nx">server_name</span><span class="w"> </span><span class="nx">support</span><span class="p">.</span><span class="nx">chartres</span><span class="p">.</span><span class="nx">sportludique</span><span class="p">.</span><span class="nx">fr</span><span class="p">;</span>
+
+<span class="w">    </span><span class="nx">ssl_certificate</span><span class="w"> </span><span class="o">/</span><span class="nx">etc</span><span class="o">/</span><span class="nx">ssl</span><span class="o">/</span><span class="nx">wildcardfullchain</span><span class="p">.</span><span class="nx">pem</span><span class="p">;</span>
+<span class="w">    </span><span class="nx">ssl_certificate_key</span><span class="w"> </span><span class="o">/</span><span class="nx">etc</span><span class="o">/</span><span class="nx">ssl</span><span class="o">/</span><span class="k">private</span><span class="o">/</span><span class="nx">wildcard</span><span class="p">.</span><span class="nx">key</span><span class="p">;</span>
+
+<span class="w">    </span><span class="nx">location</span><span class="w"> </span><span class="o">/</span><span class="w"> </span><span class="p">{</span>
+<span class="w">        </span><span class="nx">proxy_pass</span><span class="w"> </span><span class="nx">https</span><span class="p">:</span><span class="c1">//192.168.224.5:443;</span>
+
+<span class="w">        </span><span class="nx">proxy_set_header</span><span class="w"> </span><span class="nx">Host</span><span class="w"> </span><span class="err">$</span><span class="nx">host</span><span class="p">;</span>
+<span class="w">        </span><span class="nx">proxy_set_header</span><span class="w"> </span><span class="nx">X</span><span class="o">-</span><span class="nx">Real</span><span class="o">-</span><span class="nx">IP</span><span class="w"> </span><span class="err">$</span><span class="nx">remote_addr</span><span class="p">;</span>
+<span class="w">        </span><span class="nx">proxy_set_header</span><span class="w"> </span><span class="nx">X</span><span class="o">-</span><span class="nx">Forwarded</span><span class="o">-</span><span class="nx">For</span><span class="w"> </span><span class="err">$</span><span class="nx">remote_addr</span><span class="p">;</span>
+<span class="w">        </span><span class="nx">proxy_set_header</span><span class="w"> </span><span class="nx">X</span><span class="o">-</span><span class="nx">Forwarded</span><span class="o">-</span><span class="nx">Proto</span><span class="w"> </span><span class="err">$</span><span class="nx">scheme</span><span class="p">;</span>
+
+<span class="w">        </span><span class="nx">proxy_ssl_server_name</span><span class="w"> </span><span class="nx">on</span><span class="p">;</span>
+<span class="w">        </span><span class="nx">proxy_ssl_name</span><span class="w"> </span><span class="nx">support</span><span class="p">.</span><span class="nx">chartres</span><span class="p">.</span><span class="nx">sportludique</span><span class="p">.</span><span class="nx">fr</span><span class="p">;</span>
+<span class="w">        </span><span class="nx">proxy_ssl_verify</span><span class="w"> </span><span class="nx">on</span><span class="p">;</span>
+<span class="w">        </span><span class="nx">proxy_ssl_verify_depth</span><span class="w"> </span><span class="mi">3</span><span class="p">;</span>
+<span class="w">        </span><span class="nx">proxy_ssl_trusted_certificate</span><span class="w"> </span><span class="o">/</span><span class="nx">etc</span><span class="o">/</span><span class="nx">ssl</span><span class="o">/</span><span class="nx">pki</span><span class="o">-</span><span class="nx">ca</span><span class="p">.</span><span class="nx">pem</span><span class="p">;</span>
+<span class="w">    </span><span class="p">}</span>
+<span class="p">}</span>
+</code></pre></div>
+
+<h3 id="104-configuration-de-la-wildcard">10.4 - Configuration de la wildcard</h3>
+<p>Un <strong>certificat  wildcard</strong> est un certificat TLS qui utilise un astérisque (*) pour couvrir plusieurs sous-domaines de même niveau avec un seul certificat.</p>
+<p>Nous créons une clé privée ainsi qu'une demande de signature pour le certificat de la wildcard :</p>
+<p>Nous créons une clé privée :</p>
+<div class="codehilite"><pre><span></span><code>openssl genpkey -algorithm RSA -aes-256-cbc \
+  -pkeyopt rsa_keygen_bits:4096 \
+  -out autorite/cles/wildcard.key
+</code></pre></div>
+
+<p>Nous créons une demande :</p>
+<div class="codehilite"><pre><span></span><code>mkdir -p autorite/demandes
+
+openssl req -new -sha256 \
+  -key autorite/cles/ca-chartres.key \
+  -out autorite/demandes/wildcard.csr \
+  -subj "/C=FR/O=SportLudique/CN=CA Chartres SportLudique"
+
+openssl req -in autorite/demandes/ca-groupe.csr -noout -verify -text
+</code></pre></div>
+
+<p>Documentation en cours, veuillez nous excuser pour la gêne occasionnée.</p>
+<h2 id="11-vpn"><font color='red'> 11 - VPN </font></h2>
+<p>Pour la mise en place, nous avons fais le choix d'utiliser un firewall Stormshield (SN210) qui utilise l'outils OpenVPN qui est un logiciel libre.</p>
+<h3 id="annuaire">Annuaire</h3>
+<p>Pour l'annuaire, nous avons fais le d'utiliser un annuaire interne au firewall.</p>
+<p>Pour se faire, nous allons sur le firewall <strong>Configuration -&gt; Utilisateurs -&gt; Configuration des annuaires -&gt; Ajouter un annuaire.</strong></p>
+<p><strong>Etape 1 : Choix de l'annuaire</strong></p>
+<p>Nous avons choisi la création d'un annuaire LDAP interne.</p>
+<p><strong>Etape 2 : Accès à l'annuaire</strong></p>
+<p>Pour cette étape, nous avons dû renseigner les informations générales concernant la bas LDAP. </p>
+<div class="table-wrapper"><table>
+<thead>
+<tr>
+<th>Paramètre</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Organisation</strong></td>
+<td>cha.chartres.sportludique</td>
+</tr>
+<tr>
+<td><strong>Domaine</strong></td>
+<td>.fr</td>
+</tr>
+<tr>
+<td><strong>Mot de passe</strong></td>
+<td>P@ssw0rd</td>
+</tr>
+<tr>
+<td><strong>Confirmation du mot de passe</strong></td>
+<td>P@ssW0rd</td>
+</tr>
+<tr>
+<td><strong>Robustesse du mot de passe</strong></td>
+<td>Cette jauge indique le niveau de sécurité de votre mot de passe : « Très Faible », « Faible », « Moyen », « Bon » ou « Excellent ».<br>Il est fortement conseillé d'utiliser les majuscules et les caractères spéciaux.</td>
+</tr>
+<tr>
+<td><strong>Hachage des mots de passe</strong></td>
+<td>Méthode de chiffrement des mots de passe des utilisateurs.<br>Il est recommandé de sélectionner SSHA256.</td>
+</tr>
+</tbody>
+</table></div>
+<p>Mon annuaire <strong>cha.chartres.sportludique.fr</strong> </p>
   </div>
 </article>
                                 <div id="bottom-navigation" class="mx-auto flex h-16 w-full max-w-2xl items-center justify-between gap-2 px-4 md:px-0">
@@ -1362,25 +1510,25 @@ sudo apache2ctl configtest
         
         
         
-        <a href="#1-configuration-du-switch" data-active="false" data-depth="2">
-            1 - Configuration du switch
+        <a href="#1-switch-sw-cha" data-active="false" data-depth="2">
+            1 - Switch SW-CHA
         </a>
         
         
-        <a href="#11-renommage-du-switch" data-active="false" data-depth="3">
-            1.1 - Renommage du switch
+        <a href="#11-renommage" data-active="false" data-depth="3">
+            1.1 - Renommage
         </a>
         
-        <a href="#12-creer-les-differents-vlans-necessaires" data-active="false" data-depth="3">
-            1.2 - Créer les différents VLANS nécessaires
+        <a href="#12-creation-vlan" data-active="false" data-depth="3">
+            1.2 - Création VLAN
         </a>
         
-        <a href="#13-attribution-des-ports-aux-vlans" data-active="false" data-depth="3">
-            1.3 - Attribution des ports aux VLANS
+        <a href="#13-attribution-des-ports" data-active="false" data-depth="3">
+            1.3 - Attribution des ports
         </a>
         
-        <a href="#14-creation-dun-utilisateur" data-active="false" data-depth="3">
-            1.4 - Création d'un utilisateur
+        <a href="#14-utilisateur" data-active="false" data-depth="3">
+            1.4 - Utilisateur
         </a>
         
         <a href="#15-mise-en-place-du-ssh" data-active="false" data-depth="3">
@@ -1395,43 +1543,43 @@ sudo apache2ctl configtest
             Problème LACP
         </a>
         
-        <a href="#17-configuration-integrale-du-sw-cha" data-active="false" data-depth="3">
-            1.7 - Configuration intégrale du SW-CHA
+        <a href="#17-configuration-integrale" data-active="false" data-depth="3">
+            1.7 - Configuration intégrale
         </a>
         
         
 
         
-        <a href="#2-configuration-routeur" data-active="false" data-depth="2">
-            2 - Configuration Routeur
+        <a href="#2-routeur-r1-cha" data-active="false" data-depth="2">
+            2 - Routeur - R1-CHA
         </a>
         
         
-        <a href="#21-mise-en-place-du-nat" data-active="false" data-depth="3">
-            2.1 - Mise en place du NAT
+        <a href="#21-nat" data-active="false" data-depth="3">
+            2.1 - NAT
         </a>
         
-        <a href="#22-mise-en-place-de-lacces-internet-sur-les-vlans" data-active="false" data-depth="3">
-            2.2 - Mise en place de l'accès internet sur les vlans
+        <a href="#22-acces-internet" data-active="false" data-depth="3">
+            2.2 - Accès Internet
         </a>
         
         <a href="#23-redirection-de-port-vers-la-dmz" data-active="false" data-depth="3">
             2.3 - Redirection de port vers la DMZ
         </a>
         
-        <a href="#24-mise-en-place-du-2eme-routeur" data-active="false" data-depth="3">
-            2.4 - Mise en place du 2eme Routeur
+        <a href="#24-r2-cha" data-active="false" data-depth="3">
+            2.4 - R2-CHA
         </a>
         
-        <a href="#25-mise-en-place-de-la-redirection-de-port-pour-un-acces-depuis-lexterieur-aux-services-de-la-dmz" data-active="false" data-depth="3">
-            2.5 - Mise en place de la redirection de port pour un accès depuis l'extérieur aux services de la DMZ
+        <a href="#25-redirection-de-port-pour-un-acces-depuis-lexterieur-aux-services-de-la-dmz" data-active="false" data-depth="3">
+            2.5 - redirection de port pour un accès depuis l'extérieur aux services de la DMZ
         </a>
         
         
 
         
-        <a href="#3-configuration-de-firewall" data-active="false" data-depth="2">
-            3 - Configuration de firewall
+        <a href="#3-firewall-fw-cha" data-active="false" data-depth="2">
+            3 - Firewall FW-CHA
         </a>
         
         
@@ -1445,10 +1593,6 @@ sudo apache2ctl configtest
         
         <a href="#33-mise-en-place-des-routes" data-active="false" data-depth="3">
             3.3 - Mise en place des routes
-        </a>
-        
-        <a href="#34-filtre-et-nat" data-active="false" data-depth="3">
-            3.4 - Filtre et NAT
         </a>
         
         
@@ -1474,8 +1618,8 @@ sudo apache2ctl configtest
         
 
         
-        <a href="#5-mise-en-place-du-dns-public-dmz" data-active="false" data-depth="2">
-            5 - Mise en place du DNS PUBLIC - DMZ
+        <a href="#5-dns-public-dmz" data-active="false" data-depth="2">
+            5 - DNS PUBLIC - DMZ
         </a>
         
         
@@ -1494,8 +1638,8 @@ sudo apache2ctl configtest
         
 
         
-        <a href="#6-mise-en-place-du-dns-interne" data-active="false" data-depth="2">
-            6 - Mise en place du DNS interne
+        <a href="#6-dns-interne" data-active="false" data-depth="2">
+            6 - DNS interne
         </a>
         
 
@@ -1532,8 +1676,8 @@ sudo apache2ctl configtest
         
 
         
-        <a href="#8-mise-en-place-du-serveur-mail-cha-mail" data-active="false" data-depth="2">
-            8 - Mise en place du serveur Mail (CHA-MAIL)
+        <a href="#8-serveur-mail-cha-mail" data-active="false" data-depth="2">
+            8 - Serveur Mail - CHA-MAIL
         </a>
         
         
@@ -1572,8 +1716,8 @@ sudo apache2ctl configtest
         
 
         
-        <a href="#9-mise-en-place-du-serveur-ticket-cha-ticket-et-du-serveur-db-cha-db" data-active="false" data-depth="2">
-            9 - Mise en place du serveur Ticket (CHA-TICKET) et du serveur DB (CHA-DB)
+        <a href="#9-serveur-ticket-cha-ticket-et-serveur-db-cha-db" data-active="false" data-depth="2">
+            9 - Serveur Ticket (CHA-TICKET) et serveur DB (CHA-DB)
         </a>
         
         
@@ -1600,8 +1744,8 @@ sudo apache2ctl configtest
         
 
         
-        <a href="#10-configuration-du-serveur-nginx" data-active="false" data-depth="2">
-            10 - Configuration du serveur NGINX
+        <a href="#10-serveur-reverse-proxy-nginx" data-active="false" data-depth="2">
+            10 - Serveur Reverse Proxy NGINX
         </a>
         
         
@@ -1611,6 +1755,26 @@ sudo apache2ctl configtest
         
         <a href="#102-configuration-de-linterface-virtuelle-sur-le-fw-cha" data-active="false" data-depth="3">
             10.2 - Configuration de l'interface virtuelle sur le FW-CHA
+        </a>
+        
+        <a href="#103-installation-de-nginx-en-tant-que-reverse-proxy-fichier-de-config" data-active="false" data-depth="3">
+            10.3 - Installation de NGINX en tant que reverse proxy - fichier de config
+        </a>
+        
+        <a href="#104-configuration-de-la-wildcard" data-active="false" data-depth="3">
+            10.4 - Configuration de la wildcard
+        </a>
+        
+        
+
+        
+        <a href="#11-vpn" data-active="false" data-depth="2">
+            11 - VPN
+        </a>
+        
+        
+        <a href="#annuaire" data-active="false" data-depth="3">
+            Annuaire
         </a>
         
         
