@@ -28,7 +28,7 @@ Toutes les annexes sont réunies sur cette page.
 
 ### Plage IP
 
-|          | Reseau       | Broadcast      |
+| Site | Reseau       | Broadcast      |
 |----------|--------------|----------------|
 | Chartres | 172.28.160.0 | 172.28.191.255 |
 | Bourges  | 172.28.192.0 | 172.28.223.255 |

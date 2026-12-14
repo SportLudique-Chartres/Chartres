@@ -1378,7 +1378,7 @@ openssl req -in autorite/demandes/ca-groupe.csr -noout -verify -text
 </code></pre></div>
 
 <p>Documentation en cours, veuillez nous excuser pour la gêne occasionnée.</p>
-<h2 id="11-vpn"><font color='red'> 11 - VPN </font></h2>
+<h2 id="11-portail-captif"><font color='red'> 11 - Portail Captif </font></h2>
 <p>Pour la mise en place, nous avons fais le choix d'utiliser un firewall Stormshield (SN210) qui utilise l'outils OpenVPN qui est un logiciel libre.</p>
 <h3 id="111-annuaire">11.1 - Annuaire</h3>
 <p>Pour l'annuaire, nous avons fais le d'utiliser un annuaire interne au firewall.</p>
@@ -1421,13 +1421,36 @@ openssl req -in autorite/demandes/ca-groupe.csr -noout -verify -text
 </tr>
 </tbody>
 </table></div>
-<p>Mon annuaire <strong>cha.chartres.sportludique.fr</strong> </p>
+<p>Mon annuaire : <strong>cha.chartres.sportludique.fr</strong> </p>
 <h3 id="112-redirection-de-port-pour-la-mise-en-place-du-vpn">11.2 - Redirection de port pour la mise en place du VPN</h3>
 <p>Nous devons mettre 3 règles de NAT :</p>
 <p>Règle pour l'affichage du portail captif : <code>ip nat inside source tcp 192.168.222.1 1443 interface GigabitEthernet0/1 1443</code></p>
 <p>Règles pour les flux VPN :</p>
 <p><code>ip nat inside source tcp 192.168.222.1 1194 interface GigabitEthernet0/1 1194</code></p>
 <p><code>ip nat inside source udp 192.168.222.1 1194 interface GigabitEthernet0/1 1194</code></p>
+<h3 id="113-regle-vers-le-portail-captif">11.3 - Règle vers le portail captif</h3>
+<p>Cette règle va permettre de redirigés tous les flux HTTP et HTTPS provenant des réseaux protégés vers le portail captif :</p>
+<p><img alt="Règle Portail" src="../img/r%C3%A8gle_portail.png" /></p>
+<h2 id="12-mise-en-place-du-vpn"><font color='red'> 12 - Mise en place du VPN </font></h2>
+<h3 id="121-configurer-le-service-vpn-ssl">12.1 - Configurer le service VPN SSL</h3>
+<p>Pour la première étape, nous mettons en place l'authentification de l'utilisateur via le portail captif.</p>
+<ul>
+<li>L'annuaire interne doit être configuré au niveau du pare-feu dans <strong>UTILISATEURS &gt; CONFIGURATION DES ANNUAIRES</strong>;</li>
+</ul>
+<p><img alt="Gestion annuraires" src="../img/gestion_annuaires.png" /></p>
+<ul>
+<li>Vérifier que la méthode de d'authentification soit configurée :</li>
+</ul>
+<p><img alt="Authentification" src="../img/authentification.png" /></p>
+<ul>
+<li>Vérifier qu'un profil du portail captif doit être rattaché à l'interface depuis laquelle les utilisateurs se connectent :</li>
+</ul>
+<p><img alt="Interface Portail" src="../img/interface_portail.png" /></p>
+<h3 id="122-integration-du-certicats">12.2 - Intégration du certicats</h3>
+<p><strong>OBJETS &gt; CERTIFICATS ET PKI</strong></p>
+<p>Nous intégrons notre certificats, comme ci-dessous</p>
+<p><img alt="CA" src="../img/certificats_CA.png" /></p>
+<h3 id="123-configuration-du-serveur-ssl">12.3 - Configuration du serveur SSL</h3>
 <p>Documentation en cours de préparation, veuillez nous excuser pour la gêne occassionné.</p>
   </div>
 </article>
@@ -1775,8 +1798,8 @@ openssl req -in autorite/demandes/ca-groupe.csr -noout -verify -text
         
 
         
-        <a href="#11-vpn" data-active="false" data-depth="2">
-            11 - VPN
+        <a href="#11-portail-captif" data-active="false" data-depth="2">
+            11 - Portail Captif
         </a>
         
         
@@ -1786,6 +1809,30 @@ openssl req -in autorite/demandes/ca-groupe.csr -noout -verify -text
         
         <a href="#112-redirection-de-port-pour-la-mise-en-place-du-vpn" data-active="false" data-depth="3">
             11.2 - Redirection de port pour la mise en place du VPN
+        </a>
+        
+        <a href="#113-regle-vers-le-portail-captif" data-active="false" data-depth="3">
+            11.3 - Règle vers le portail captif
+        </a>
+        
+        
+
+        
+        <a href="#12-mise-en-place-du-vpn" data-active="false" data-depth="2">
+            12 - Mise en place du VPN
+        </a>
+        
+        
+        <a href="#121-configurer-le-service-vpn-ssl" data-active="false" data-depth="3">
+            12.1 - Configurer le service VPN SSL
+        </a>
+        
+        <a href="#122-integration-du-certicats" data-active="false" data-depth="3">
+            12.2 - Intégration du certicats
+        </a>
+        
+        <a href="#123-configuration-du-serveur-ssl" data-active="false" data-depth="3">
+            12.3 - Configuration du serveur SSL
         </a>
         
         
