@@ -1275,8 +1275,14 @@ Nous intégrons notre certificats, comme ci-dessous
 ![CA](img/certificats_CA.png)
 
 
-
 ### 12.3 - Configuration du serveur SSL
 
+Se rendre dans le menu **Configuration > VPN > VPN SSL** et activer le **Activer le VPN SSL**
+
+![Activation VPN SSL](img/vpn_ssl.png)
+
+**Configuration avancée**
+
+![Paramétrage avancée](img/vpn_ssl_avancée.png)
 
 Documentation en cours de préparation, veuillez nous excuser pour la gêne occassionné.

@@ -1264,8 +1264,29 @@ sudo a2ensite osticket-le-ssl.conf
 sudo apache2ctl configtest
 </code></pre></div>
 
+<<<<<<< Updated upstream
 <p>Puis on reload apache2</p>
 <div class="codehilite"><pre><span></span><code><span class="n">sudo</span><span class="w"> </span><span class="n">systemctl</span><span class="w"> </span><span class="n">reload</span><span class="w"> </span><span class="n">apache2</span>
+=======
+<p>sudo systemctl reload apache2</p>
+<div class="codehilite"><pre><span></span><code>##<span class="w"> </span><span class="nt">&lt;font</span><span class="w"> </span><span class="na">color=</span><span class="s">'red'</span><span class="nt">&gt;</span><span class="w"> </span>10<span class="w"> </span>-<span class="w"> </span>Serveur<span class="w"> </span>Reverse<span class="w"> </span>Proxy<span class="w"> </span>NGINX<span class="w"> </span><span class="nt">&lt;/font&gt;</span>
+
+###<span class="w"> </span>10.1<span class="w"> </span>-<span class="w"> </span>Reconfiguration<span class="w"> </span>du<span class="w"> </span>LACP
+
+Nous<span class="w"> </span>créons<span class="w"> </span>le<span class="w"> </span>VLAN<span class="w"> </span>226<span class="w"> </span>(DMZ_CYBER)<span class="w"> </span>sur<span class="w"> </span>le<span class="w"> </span>switch,<span class="w"> </span>et<span class="w"> </span>ensuite<span class="w"> </span>sur<span class="w"> </span>les<span class="w"> </span>ports<span class="w"> </span>23<span class="w"> </span>et<span class="w"> </span>24,<span class="w"> </span>nous<span class="w"> </span>reconfigurons<span class="w"> </span>donc<span class="w"> </span>le<span class="w"> </span>LACP<span class="w"> </span>en<span class="w"> </span>ajoutant<span class="w"> </span>le<span class="w"> </span>VLAN<span class="w"> </span>226<span class="w"> </span>cité<span class="w"> </span>précedemment.
+
+###<span class="w"> </span>10.2<span class="w"> </span>-<span class="w"> </span>Configuration<span class="w"> </span>de<span class="w"> </span>l'interface<span class="w"> </span>virtuelle<span class="w"> </span>sur<span class="w"> </span>le<span class="w"> </span>FW-CHA
+
+Nous<span class="w"> </span>ajoutons<span class="w"> </span>donc<span class="w"> </span>une<span class="w"> </span>nouvelle<span class="w"> </span>interface<span class="w"> </span>sur<span class="w"> </span>l'interface<span class="w"> </span>parente<span class="w"> </span>:
+
+`DMZ_CYBER<span class="w"> </span>-&gt;<span class="w"> </span>192.168.226.0/24`
+
+Ainsi,<span class="w"> </span>nous<span class="w"> </span>aurons<span class="w"> </span>un<span class="w"> </span>VLAN<span class="w"> </span>dédié<span class="w"> </span>pour<span class="w"> </span>la<span class="w"> </span>sécurité.
+
+###<span class="w"> </span>10.3<span class="w"> </span>-<span class="w"> </span>Installation<span class="w"> </span>de<span class="w"> </span>NGINX<span class="w"> </span>en<span class="w"> </span>tant<span class="w"> </span>que<span class="w"> </span>reverse<span class="w"> </span>proxy<span class="w"> </span>-<span class="w"> </span>fichier<span class="w"> </span>de<span class="w"> </span>config
+
+Nous<span class="w"> </span>installons<span class="w"> </span>donc<span class="w"> </span>les<span class="w"> </span>paquets<span class="w"> </span>NGINX<span class="w"> </span>:
+>>>>>>> Stashed changes
 </code></pre></div>
 
 <h2 id="10-serveur-reverse-proxy-nginx"><font color='red'> 10 - Serveur Reverse Proxy NGINX </font></h2>

@@ -632,7 +632,11 @@ sudo apache2ctl configtest
 sudo systemctl reload apache2
 ```
 
+<<<<<<< Updated upstream
 ## <font color= 'red'> 8 - Serveur Mail - CHA-MAIL </font>
+=======
+## <font color='red'> 8 - Serveur Mail - CHA-MAIL </font>
+>>>>>>> Stashed changes
 
 Pour mettre en place notre serveur web, noous utiliserons Stalwart.
 
