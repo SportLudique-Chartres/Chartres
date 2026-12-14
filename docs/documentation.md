@@ -1199,7 +1199,7 @@ openssl req -in autorite/demandes/ca-groupe.csr -noout -verify -text
 
 Documentation en cours, veuillez nous excuser pour la gêne occasionnée.
 
-## <font color='red'> 11 - VPN </font>
+## <font color='red'> 11 - Portail Captif </font>
 
 Pour la mise en place, nous avons fais le choix d'utiliser un firewall Stormshield (SN210) qui utilise l'outils OpenVPN qui est un logiciel libre.
 
@@ -1226,7 +1226,7 @@ Pour cette étape, nous avons dû renseigner les informations générales concer
 | **Robustesse du mot de passe** | Cette jauge indique le niveau de sécurité de votre mot de passe : « Très Faible », « Faible », « Moyen », « Bon » ou « Excellent ».<br>Il est fortement conseillé d'utiliser les majuscules et les caractères spéciaux. |
 | **Hachage des mots de passe** | Méthode de chiffrement des mots de passe des utilisateurs.<br>Il est recommandé de sélectionner SSHA256. |
 
-Mon annuaire **cha.chartres.sportludique.fr** 
+Mon annuaire : **cha.chartres.sportludique.fr** 
 
 ### 11.2 - Redirection de port pour la mise en place du VPN
 
@@ -1239,5 +1239,44 @@ Règles pour les flux VPN :
 `ip nat inside source tcp 192.168.222.1 1194 interface GigabitEthernet0/1 1194`
 
 `ip nat inside source udp 192.168.222.1 1194 interface GigabitEthernet0/1 1194`
+
+### 11.3 - Règle vers le portail captif
+
+Cette règle va permettre de redirigés tous les flux HTTP et HTTPS provenant des réseaux protégés vers le portail captif :
+
+![Règle Portail](img/règle_portail.png)
+
+## <font color='red'> 12 - Mise en place du VPN </font>
+
+### 12.1 - Configurer le service VPN SSL
+
+Pour la première étape, nous mettons en place l'authentification de l'utilisateur via le portail captif.
+
+- L'annuaire interne doit être configuré au niveau du pare-feu dans **UTILISATEURS > CONFIGURATION DES ANNUAIRES**;
+
+![Gestion annuraires](img/gestion_annuaires.png)
+
+
+- Vérifier que la méthode de d'authentification soit configurée :
+
+![Authentification](img/authentification.png)
+
+- Vérifier qu'un profil du portail captif doit être rattaché à l'interface depuis laquelle les utilisateurs se connectent :
+
+![Interface Portail](img/interface_portail.png)
+
+
+### 12.2 - Intégration du certicats
+
+**OBJETS > CERTIFICATS ET PKI**
+
+Nous intégrons notre certificats, comme ci-dessous
+
+![CA](img/certificats_CA.png)
+
+
+
+### 12.3 - Configuration du serveur SSL
+
 
 Documentation en cours de préparation, veuillez nous excuser pour la gêne occassionné.
