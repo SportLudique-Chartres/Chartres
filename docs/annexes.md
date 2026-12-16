@@ -7,7 +7,6 @@ Toutes les annexes sont réunies sur cette page.
 
 ![Schéma Logique Actuelle](img/schema_logique.png)
 
-
 <br>
 
 ### Mana

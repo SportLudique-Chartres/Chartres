@@ -1246,7 +1246,7 @@ Cette règle va permettre de redirigés tous les flux HTTP et HTTPS provenant de
 
 ![Règle Portail](img/règle_portail.png)
 
-## <font color='red'> 12 - Mise en place du VPN </font>
+## <font color='red'> 12 - VPN </font>
 
 ### 12.1 - Configurer le service VPN SSL
 
